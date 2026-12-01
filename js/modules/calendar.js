@@ -1,5 +1,5 @@
 import { WEDDING_CONFIG } from "../config/wedding.js";
-import { escapeHtml } from "./effects.js";
+import { escapeHtml } from "./effects.js?v=p4";
 
 /**
  * Tách chính xác năm/tháng/ngày từ chuỗi ISO (tránh lệ thuộc duy nhất calendar.month

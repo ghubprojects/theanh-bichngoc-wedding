@@ -1,3 +1,5 @@
+import { onUnifiedScroll } from "./effects.js?v=p4";
+
 /**
  * Lacquer Cinema Triptych Interlude (Phương án A — 100% ảnh thật):
  * - Phân cảnh cuộn dính (sticky 190vh) nối liền với Hero sơn mài.
@@ -58,10 +60,8 @@ export function initRingCeremony(primaryEvent = null) {
   }
 
   let isSealLit = false;
-  let rafId = null;
 
   const update = () => {
-    rafId = null;
     const rect = section.getBoundingClientRect();
     const vh = window.innerHeight || 800;
     const vw = window.innerWidth || 1280;
@@ -114,13 +114,5 @@ export function initRingCeremony(primaryEvent = null) {
   };
 
   interludeUpdater = update;
-
-  const scheduleUpdate = () => {
-    if (rafId !== null) return;
-    rafId = requestAnimationFrame(update);
-  };
-
-  window.addEventListener("scroll", scheduleUpdate, { passive: true });
-  window.addEventListener("resize", scheduleUpdate, { passive: true });
-  update();
+  onUnifiedScroll(update);
 }

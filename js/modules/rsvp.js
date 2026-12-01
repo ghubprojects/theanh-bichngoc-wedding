@@ -1,13 +1,13 @@
 import { WEDDING_CONFIG } from "../config/wedding.js";
-import { getEventDateParts } from "./calendar.js";
+import { getEventDateParts } from "./calendar.js?v=p4";
 import {
   copyToClipboard,
   escapeHtml,
   launchLacquerSealEffect,
   showToast,
   stripVietnameseAccents,
-} from "./effects.js?v=p3b";
-import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=p3";
+} from "./effects.js?v=p4";
+import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=p4";
 
 /**
  * RSVP kín (chống gửi trùng bằng submissionKey + nhớ phản hồi đã gửi)

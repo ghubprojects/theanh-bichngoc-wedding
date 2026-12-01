@@ -1,6 +1,6 @@
 import { WEDDING_CONFIG } from "../config/wedding.js";
-import { getEventDateParts } from "./calendar.js";
-import { escapeHtml, showToast, stripVietnameseAccents } from "./effects.js";
+import { getEventDateParts } from "./calendar.js?v=p4";
+import { escapeHtml, showToast, stripVietnameseAccents } from "./effects.js?v=p4";
 
 const PASS_AVATAR_SRC = "assets/images/gallery/do-co-dien/09-thumb.webp";
 

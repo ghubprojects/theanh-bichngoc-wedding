@@ -1,10 +1,69 @@
 /**
- * Tiện ích dùng chung & hiệu ứng mượt mà:
- * Escape HTML, Copy tương thích Zalo WebView, Scroll Reveal,
- * Confetti chúc mừng RSVP, Floating Nav & Chuyển sắc phục chân dung.
+ * Tiện ích dùng chung, Unified Lenis Scroll Bus & Micro-craft:
+ * - Escape HTML, Copy tương thích Zalo WebView, Scroll Reveal
+ * - Hiệu ứng đóng dấu triện son & hạt vàng thếp (Lacquer Seal)
+ * - Unified Scroll Bus đồng bộ 60-120fps across toàn trang
+ * - Desktop Editorial Cursor (chỉ bật ở pointer: fine)
  */
 
 let toastTimer = null;
+let lenisInstance = null;
+let unifiedFallbackBound = false;
+let fallbackRafPending = false;
+const scrollSubscribers = new Set();
+
+export function onUnifiedScroll(fn) {
+  if (typeof fn !== "function") return () => {};
+  scrollSubscribers.add(fn);
+  try {
+    fn(window.scrollY || window.pageYOffset || 0);
+  } catch {}
+  return () => scrollSubscribers.delete(fn);
+}
+
+function notifyScrollSubscribers(scrollY = window.scrollY || window.pageYOffset || 0) {
+  scrollSubscribers.forEach((fn) => {
+    try {
+      fn(scrollY);
+    } catch {}
+  });
+}
+
+function bindUnifiedFallbackListeners() {
+  if (unifiedFallbackBound) return;
+  unifiedFallbackBound = true;
+
+  const schedule = () => {
+    if (fallbackRafPending) return;
+    fallbackRafPending = true;
+    requestAnimationFrame(() => {
+      fallbackRafPending = false;
+      notifyScrollSubscribers();
+    });
+  };
+
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+}
+
+export function scrollToTarget(target, opts = {}) {
+  if (!target) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (lenisInstance && !reduced) {
+    lenisInstance.scrollTo(target, { duration: 1.15, ...opts });
+    return;
+  }
+
+  if (typeof target === "number") {
+    window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
+    return;
+  }
+
+  target.scrollIntoView({
+    behavior: reduced ? "auto" : "smooth",
+    block: opts.block || "center",
+  });
+}
 
 export function escapeHtml(str) {
   return String(str ?? "")
@@ -118,7 +177,6 @@ export function launchLacquerSealEffect() {
     const t = Math.min(1, (now - start) / duration);
     ctx.clearRect(0, 0, vw, vh);
 
-    // Subtle vermilion seal shockwave ring
     if (t < 0.42) {
       const ringT = t / 0.42;
       ctx.save();
@@ -278,37 +336,27 @@ export function initChromeAndParallax() {
   const musicBtn = document.getElementById("music-toggle");
   const progressBar = document.getElementById("scroll-progress");
 
-  let ticking = false;
-  const onScroll = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      const y = window.scrollY || window.pageYOffset;
-      const pastHero = y > window.innerHeight * 0.62;
-      topNav?.classList.toggle("is-visible", pastHero);
-      topBtn?.classList.toggle("is-visible", y > 480);
-      musicBtn?.classList.toggle("is-compact", pastHero);
+  const updateChrome = (y) => {
+    const pastHero = y > window.innerHeight * 0.62;
+    topNav?.classList.toggle("is-visible", pastHero);
+    topBtn?.classList.toggle("is-visible", y > 480);
+    musicBtn?.classList.toggle("is-compact", pastHero);
 
-      if (progressBar) {
-        const docH = Math.max(
-          1,
-          document.documentElement.scrollHeight - window.innerHeight
-        );
-        const pct = Math.max(0, Math.min(1, y / docH));
-        progressBar.style.transform = `scaleX(${pct})`;
-      }
-      ticking = false;
-    });
+    if (progressBar) {
+      const docH = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const pct = Math.max(0, Math.min(1, y / docH));
+      progressBar.style.transform = `scaleX(${pct})`;
+    }
   };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  onUnifiedScroll(updateChrome);
 
-  topBtn?.addEventListener("click", () => {
-    if (window.Lenis && document.documentElement.classList.contains("lenis")) {
-      return;
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  topBtn?.addEventListener("click", (e) => {
+    e.preventDefault();
+    scrollToTarget(0, { duration: 1.2 });
   });
 }
 
@@ -329,6 +377,7 @@ function hasScrollableParent(node) {
 
 export function initSmoothScroll() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    bindUnifiedFallbackListeners();
     return;
   }
 
@@ -336,7 +385,7 @@ export function initSmoothScroll() {
     document.body.classList.contains("premiere-locked") ||
     Boolean(document.querySelector(".modal-backdrop.is-open, .lightbox.is-open"));
 
-  // Prefer Lenis 1.3.x for cross-refresh-rate inertial scrolling (same stack as wedding.s-tmro.com)
+  // Prefer Lenis 1.3.x with ONE unified RAF bus across the whole site
   if (typeof window.Lenis === "function") {
     const lenis = new window.Lenis({
       lerp: 0.085,
@@ -344,6 +393,7 @@ export function initSmoothScroll() {
       wheelMultiplier: 0.95,
       prevent: (node) => isScrollLocked() || hasScrollableParent(node),
     });
+    lenisInstance = lenis;
 
     if (isScrollLocked()) {
       lenis.stop();
@@ -370,13 +420,6 @@ export function initSmoothScroll() {
       );
 
     document.addEventListener("click", (e) => {
-      const topBtn = e.target.closest("#back-to-top");
-      if (topBtn) {
-        e.preventDefault();
-        lenis.scrollTo(0, { duration: 1.2 });
-        return;
-      }
-
       const anchor = e.target.closest('a[href^="#"]');
       if (!anchor) return;
       const hash = anchor.getAttribute("href");
@@ -384,19 +427,38 @@ export function initSmoothScroll() {
       const target = document.querySelector(hash);
       if (target) {
         e.preventDefault();
-        lenis.scrollTo(target, { duration: 1.15 });
+        scrollToTarget(target, { duration: 1.15 });
       }
     });
 
+    let lastNotifiedY = -1;
+    let needsNotify = true;
+
+    window.addEventListener(
+      "resize",
+      () => {
+        needsNotify = true;
+      },
+      { passive: true }
+    );
+
     const raf = (time) => {
       lenis.raf(time);
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (needsNotify || Math.abs(y - lastNotifiedY) > 0.05) {
+        lastNotifiedY = y;
+        needsNotify = false;
+        notifyScrollSubscribers(y);
+      }
       requestAnimationFrame(raf);
     };
     requestAnimationFrame(raf);
     return;
   }
 
-  // Fallback offline: time-normalized exponential inertia on desktop pointers
+  // Fallback when Lenis is unavailable (e.g. offline / touch native)
+  bindUnifiedFallbackListeners();
+
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     return;
   }
@@ -427,6 +489,7 @@ export function initSmoothScroll() {
       currentY = targetY;
       lastWrittenY = currentY;
       window.scrollTo({ top: currentY, left: 0, behavior: "instant" });
+      notifyScrollSubscribers(currentY);
       rafId = null;
       lastTime = 0;
       return;
@@ -436,6 +499,7 @@ export function initSmoothScroll() {
     currentY += diff * alpha;
     lastWrittenY = currentY;
     window.scrollTo({ top: currentY, left: 0, behavior: "instant" });
+    notifyScrollSubscribers(currentY);
     rafId = requestAnimationFrame(step);
   };
 
@@ -513,36 +577,106 @@ export function initFinaleCurtain() {
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-  let rafId = null;
 
   const update = () => {
-    rafId = null;
     const rect = finale.getBoundingClientRect();
     const vh = window.innerHeight || 800;
     const h = Math.max(1, rect.height);
     const p = clamp01((vh - rect.top) / h);
     const ease = easeOutCubic(p);
 
-    curtain.style.transform = `translate3d(0, ${lerp(-180, 0, ease).toFixed(2)}px, 0)`;
-    curtain.style.opacity = lerp(0.55, 1, clamp01((p - 0.04) / 0.56)).toFixed(3);
+    curtain.style.transform = `translate3d(0, ${lerp(-160, 0, ease).toFixed(2)}px, 0)`;
+    curtain.style.opacity = lerp(0.65, 1, clamp01((p - 0.04) / 0.56)).toFixed(3);
 
     if (img) {
-      img.style.transform = `scale(${lerp(1.09, 1, ease).toFixed(4)})`;
+      img.style.transform = `scale(${lerp(1.07, 1, ease).toFixed(4)})`;
     }
 
     if (copy) {
-      const copyT = easeOutCubic(clamp01((p - 0.18) / 0.7));
+      const copyT = easeOutCubic(clamp01((p - 0.16) / 0.68));
       copy.style.opacity = copyT.toFixed(3);
-      copy.style.transform = `translate3d(0, ${lerp(28, 0, copyT).toFixed(2)}px, 0)`;
+      copy.style.transform = `translate3d(0, ${lerp(24, 0, copyT).toFixed(2)}px, 0)`;
     }
   };
 
-  const scheduleUpdate = () => {
-    if (rafId !== null) return;
-    rafId = requestAnimationFrame(update);
+  onUnifiedScroll(update);
+}
+
+export function initEditorialCursor() {
+  if (
+    !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  const cursor = document.createElement("div");
+  cursor.className = "editorial-cursor";
+  cursor.setAttribute("aria-hidden", "true");
+  cursor.innerHTML = `<span class="editorial-cursor__label"></span>`;
+  document.body.appendChild(cursor);
+
+  const labelEl = cursor.querySelector(".editorial-cursor__label");
+
+  let targetX = -100;
+  let targetY = -100;
+  let curX = -100;
+  let curY = -100;
+  let visible = false;
+  let rafId = null;
+
+  const render = () => {
+    curX += (targetX - curX) * 0.22;
+    curY += (targetY - curY) * 0.22;
+    cursor.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+
+    if (Math.abs(targetX - curX) > 0.2 || Math.abs(targetY - curY) > 0.2) {
+      rafId = requestAnimationFrame(render);
+    } else {
+      rafId = null;
+    }
   };
 
-  window.addEventListener("scroll", scheduleUpdate, { passive: true });
-  window.addEventListener("resize", scheduleUpdate, { passive: true });
-  scheduleUpdate();
+  const kick = () => {
+    if (rafId === null) {
+      rafId = requestAnimationFrame(render);
+    }
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      targetX = e.clientX;
+      targetY = e.clientY;
+      if (!visible) {
+        curX = targetX;
+        curY = targetY;
+        visible = true;
+        cursor.classList.add("is-active");
+      }
+
+      const targetEl = e.target instanceof Element ? e.target : null;
+      const hiddenOnInput = Boolean(targetEl?.closest("input, textarea, select"));
+      cursor.classList.toggle("is-hidden", hiddenOnInput);
+
+      const trigger = targetEl?.closest("[data-cursor]");
+      const label = trigger?.getAttribute("data-cursor") || "";
+      if (label) {
+        if (labelEl) labelEl.textContent = label;
+        cursor.classList.add("is-labeled");
+      } else {
+        if (labelEl) labelEl.textContent = "";
+        cursor.classList.remove("is-labeled");
+      }
+
+      kick();
+    },
+    { passive: true }
+  );
+
+  document.addEventListener("mouseleave", () => {
+    visible = false;
+    cursor.classList.remove("is-active", "is-labeled");
+  });
 }

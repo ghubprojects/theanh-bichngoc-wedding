@@ -1,7 +1,7 @@
 import { WEDDING_CONFIG } from "../config/wedding.js";
 import { GALLERY_MANIFEST } from "../config/gallery-manifest.js";
-import { escapeHtml, observePhotoReveals } from "./effects.js?v=p3b";
-import { refreshScrollDriven } from "./scroll-driven.js";
+import { escapeHtml, observePhotoReveals } from "./effects.js?v=p4";
+import { refreshScrollDriven } from "./scroll-driven.js?v=p4";
 
 /**
  * Asymmetric Editorial Exhibition Gallery:

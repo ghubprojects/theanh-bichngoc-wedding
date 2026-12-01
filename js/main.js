@@ -1,30 +1,32 @@
 import { WEDDING_CONFIG } from "./config/wedding.js";
 import { getGuestContext } from "./modules/personalization.js";
 import { createMusicController } from "./modules/audio.js";
-import { initPremiere } from "./modules/premiere.js?v=p2b";
+import { initPremiere } from "./modules/premiere.js?v=p4";
 import {
   buildGoogleCalendarUrl,
   getEventDateParts,
   initCountdown,
   renderMonthlyCalendar,
-} from "./modules/calendar.js";
-import { initGallery } from "./modules/gallery.js?v=p3b";
-import { initRingCeremony } from "./modules/ring-ceremony.js?v=p2b";
+} from "./modules/calendar.js?v=p4";
+import { initGallery } from "./modules/gallery.js?v=p4";
+import { initRingCeremony } from "./modules/ring-ceremony.js?v=p4";
 import {
   initScrollDrivenAnimations,
   refreshScrollDriven,
-} from "./modules/scroll-driven.js";
-import { initRsvpAndGift } from "./modules/rsvp.js?v=p3b";
+} from "./modules/scroll-driven.js?v=p4";
+import { initRsvpAndGift } from "./modules/rsvp.js?v=p4";
 import {
   escapeHtml,
   initChromeAndParallax,
+  initEditorialCursor,
   initFinaleCurtain,
   initRollButtons,
   initScrollReveals,
   initSmoothScroll,
   initTextAnimations,
   observePhotoReveals,
-} from "./modules/effects.js?v=p3b";
+  scrollToTarget,
+} from "./modules/effects.js?v=p4";
 
 function setText(id, value) {
   const el = document.getElementById(id);
@@ -255,7 +257,7 @@ function renderEventsSection(ctx) {
       (eventId) => {
         const target = document.getElementById(`event-card-${eventId}`);
         if (target) {
-          target.scrollIntoView({ behavior: "smooth", block: "center" });
+          scrollToTarget(target, { duration: 1.1 });
           target.classList.add("is-highlighted");
           setTimeout(() => target.classList.remove("is-highlighted"), 2200);
         }
@@ -292,6 +294,7 @@ function bootstrap() {
   initFinaleCurtain();
   initScrollDrivenAnimations();
   initSmoothScroll();
+  initEditorialCursor();
 }
 
 document.addEventListener("DOMContentLoaded", bootstrap);
