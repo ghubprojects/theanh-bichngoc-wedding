@@ -8,13 +8,13 @@ import {
   initCountdown,
   renderMonthlyCalendar,
 } from "./modules/calendar.js";
-import { initGallery } from "./modules/gallery.js";
+import { initGallery } from "./modules/gallery.js?v=p3b";
 import { initRingCeremony } from "./modules/ring-ceremony.js?v=p2b";
 import {
   initScrollDrivenAnimations,
   refreshScrollDriven,
 } from "./modules/scroll-driven.js";
-import { initRsvpAndGift } from "./modules/rsvp.js";
+import { initRsvpAndGift } from "./modules/rsvp.js?v=p3b";
 import {
   escapeHtml,
   initChromeAndParallax,
@@ -24,7 +24,7 @@ import {
   initSmoothScroll,
   initTextAnimations,
   observePhotoReveals,
-} from "./modules/effects.js";
+} from "./modules/effects.js?v=p3b";
 
 function setText(id, value) {
   const el = document.getElementById(id);
@@ -180,6 +180,7 @@ function renderEventsSection(ctx) {
                     target="_blank"
                     rel="noopener noreferrer"
                     class="event-action-btn event-action-btn--primary"
+                    data-cursor="BẢN ĐỒ"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
@@ -193,6 +194,7 @@ function renderEventsSection(ctx) {
                     target="_blank"
                     rel="noopener noreferrer"
                     class="event-action-btn event-action-btn--calendar"
+                    data-cursor="LƯU LỊCH"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <rect x="3" y="4" width="18" height="18" rx="2" />

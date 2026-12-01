@@ -92,20 +92,17 @@ export function renderWeddingPass(containerEl, state) {
 
   containerEl.innerHTML = `
     <div class="pass-ticket">
-      <div class="pass-ticket__notch pass-ticket__notch--left" aria-hidden="true"></div>
-      <div class="pass-ticket__notch pass-ticket__notch--right" aria-hidden="true"></div>
-
       <div class="pass-ticket__head">
         <span class="pass-ticket__brand">${escapeHtml(
           WEDDING_CONFIG.couple.monogram
-        )} · WEDDING PASS</span>
+        )} · THIỆP XÁC NHẬN</span>
         <span class="pass-ticket__serial">${serial}</span>
       </div>
 
       <div class="pass-ticket__couple">
         <img class="pass-ticket__avatar" src="${PASS_AVATAR_SRC}" alt="" />
         <div>
-          <span class="pass-ticket__couple-label">Thiệp Xác Nhận</span>
+          <span class="pass-ticket__couple-label">Trân trọng đón tiếp</span>
           <strong class="pass-ticket__couple-names">${escapeHtml(groom)} &amp; ${escapeHtml(
             bride
           )}</strong>
@@ -134,28 +131,9 @@ export function renderWeddingPass(containerEl, state) {
 
       <div class="pass-ticket__foot">
         <span class="pass-ticket__date">${escapeHtml(dateText)}</span>
-        <svg class="pass-ticket__barcode" viewBox="0 0 120 26" aria-hidden="true">
-          <rect x="0" y="2" width="3" height="22" fill="currentColor" />
-          <rect x="6" y="2" width="1.5" height="22" fill="currentColor" />
-          <rect x="11" y="2" width="4" height="22" fill="currentColor" />
-          <rect x="18" y="2" width="2" height="22" fill="currentColor" />
-          <rect x="23" y="2" width="1.5" height="22" fill="currentColor" />
-          <rect x="28" y="2" width="5" height="22" fill="currentColor" />
-          <rect x="36" y="2" width="2" height="22" fill="currentColor" />
-          <rect x="42" y="2" width="3.5" height="22" fill="currentColor" />
-          <rect x="49" y="2" width="1.5" height="22" fill="currentColor" />
-          <rect x="54" y="2" width="4" height="22" fill="currentColor" />
-          <rect x="62" y="2" width="2" height="22" fill="currentColor" />
-          <rect x="67" y="2" width="3" height="22" fill="currentColor" />
-          <rect x="74" y="2" width="1.5" height="22" fill="currentColor" />
-          <rect x="79" y="2" width="5" height="22" fill="currentColor" />
-          <rect x="88" y="2" width="2" height="22" fill="currentColor" />
-          <rect x="94" y="2" width="3" height="22" fill="currentColor" />
-          <rect x="100" y="2" width="1.5" height="22" fill="currentColor" />
-          <rect x="105" y="2" width="4" height="22" fill="currentColor" />
-          <rect x="112" y="2" width="2.5" height="22" fill="currentColor" />
-          <rect x="117" y="2" width="3" height="22" fill="currentColor" />
-        </svg>
+        <div class="lacquer-seal lacquer-seal--sm pass-ticket__seal" aria-hidden="true">
+          <span>${escapeHtml(WEDDING_CONFIG.couple.monogram)}</span>
+        </div>
       </div>
     </div>
   `;
@@ -262,43 +240,43 @@ export async function downloadWeddingPassPng(state) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  // 1. Background Velvet Gradient
+  // 1. Background Lacquer Gradient
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, "#1c0e13");
-  bgGrad.addColorStop(0.55, "#2b131b");
-  bgGrad.addColorStop(1, "#14090d");
+  bgGrad.addColorStop(0, "#12090b");
+  bgGrad.addColorStop(0.55, "#1d0f13");
+  bgGrad.addColorStop(1, "#12090b");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle top radial rose glow
+  // Subtle top radial vermilion warmth
   const glow = ctx.createRadialGradient(W * 0.5, 220, 40, W * 0.5, 220, 560);
-  glow.addColorStop(0, "rgba(168, 31, 50, 0.34)");
-  glow.addColorStop(1, "rgba(168, 31, 50, 0)");
+  glow.addColorStop(0, "rgba(122, 17, 29, 0.28)");
+  glow.addColorStop(1, "rgba(18, 9, 11, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Champagne Double Borders
-  ctx.strokeStyle = "rgba(231, 204, 166, 0.45)";
-  ctx.lineWidth = 3;
-  drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 14);
+  // 2. Gold Mist Double Hairline Borders
+  ctx.strokeStyle = "rgba(223, 197, 155, 0.42)";
+  ctx.lineWidth = 2;
+  drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 4);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(231, 204, 166, 0.2)";
-  ctx.lineWidth = 1.5;
-  drawRoundedRect(ctx, 64, 64, W - 128, H - 128, 10);
+  ctx.strokeStyle = "rgba(223, 197, 155, 0.16)";
+  ctx.lineWidth = 1;
+  drawRoundedRect(ctx, 64, 64, W - 128, H - 128, 2);
   ctx.stroke();
 
   // 3. Header Band
   const serial = computeSerialCode(state.guestName, state.selectedEventIds);
   const dateText = formatPassDateRange(state.selectedEventIds);
-  ctx.fillStyle = "#e7cca6";
-  ctx.font = '400 26px "Stack Sans Notch", "Newsreader", Georgia, serif';
+  ctx.fillStyle = "#dfc59b";
+  ctx.font = '500 22px "Be Vietnam Pro", sans-serif';
   ctx.textAlign = "left";
-  ctx.fillText(`${WEDDING_CONFIG.couple.monogram}  ·  WEDDING PASS`, 104, 136);
+  ctx.fillText(`${WEDDING_CONFIG.couple.monogram}  ·  THIỆP XÁC NHẬN`, 104, 136);
 
   ctx.textAlign = "right";
-  ctx.fillStyle = "rgba(231, 204, 166, 0.72)";
-  ctx.font = '400 24px "Stack Sans Headline", "Newsreader", Georgia, serif';
+  ctx.fillStyle = "rgba(223, 197, 155, 0.72)";
+  ctx.font = '400 22px "Be Vietnam Pro", sans-serif';
   ctx.fillText(serial, W - 104, 136);
 
   // 4. Couple Circular Avatar Portrait
@@ -309,8 +287,8 @@ export async function downloadWeddingPassPng(state) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, radius + 10, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(231, 204, 166, 0.6)";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(223, 197, 155, 0.45)";
+  ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
 
@@ -331,99 +309,95 @@ export async function downloadWeddingPassPng(state) {
 
   // 5. Couple Names
   ctx.textAlign = "center";
-  ctx.fillStyle = "#e7cca6";
-  ctx.font = '400 68px "Italianno", Georgia, serif';
-  ctx.fillText("Save The Date", cx, 495);
+  ctx.fillStyle = "#dfc59b";
+  ctx.font = 'italic 400 44px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText("Save The Date", cx, 492);
 
-  ctx.fillStyle = "#ffffff";
-  ctx.font = '500 82px "Cormorant Garamond", Georgia, serif';
+  ctx.fillStyle = "#f9f5ee";
+  ctx.font = '400 84px "Cormorant Garamond", Georgia, serif';
   const coupleStr = `${WEDDING_CONFIG.couple.groom.shortName}  &  ${WEDDING_CONFIG.couple.bride.shortName}`;
   ctx.fillText(coupleStr, cx, 578);
 
-  // 6. Perforated Tear Line & Side Notches
-  const tearY = 660;
+  // 6. Clean Hairline Divider
+  const tearY = 656;
   ctx.save();
-  ctx.setLineDash([12, 12]);
-  ctx.strokeStyle = "rgba(231, 204, 166, 0.35)";
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "rgba(223, 197, 155, 0.25)";
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(96, tearY);
-  ctx.lineTo(W - 96, tearY);
+  ctx.moveTo(104, tearY);
+  ctx.lineTo(W - 104, tearY);
   ctx.stroke();
   ctx.restore();
 
-  ctx.fillStyle = "#0e070a";
-  ctx.beginPath();
-  ctx.arc(48, tearY, 26, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(W - 48, tearY, 26, 0, Math.PI * 2);
-  ctx.fill();
-
   // 7. Guest Details
   ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(231, 204, 166, 0.72)";
-  ctx.font = '600 22px "Newsreader", Georgia, serif';
-  ctx.fillText("KHÁCH MỜI DANH DỰ", 104, 754);
+  ctx.fillStyle = "rgba(223, 197, 155, 0.72)";
+  ctx.font = '500 20px "Be Vietnam Pro", sans-serif';
+  ctx.fillText("KHÁCH MỜI DANH DỰ", 104, 750);
 
-  ctx.fillStyle = "#ffffff";
-  ctx.font = '600 62px "Cormorant Garamond", Georgia, serif';
+  ctx.fillStyle = "#f9f5ee";
+  ctx.font = '400 62px "Cormorant Garamond", Georgia, serif';
   const nameLines = wrapTextLines(ctx, state.guestName, 610).slice(0, 2);
   nameLines.forEach((ln, idx) => {
-    ctx.fillText(ln, 104, 824 + idx * 66);
+    ctx.fillText(ln, 104, 822 + idx * 66);
   });
 
   ctx.textAlign = "right";
-  ctx.fillStyle = "rgba(231, 204, 166, 0.72)";
-  ctx.font = '600 22px "Newsreader", Georgia, serif';
-  ctx.fillText("SỐ LƯỢNG", W - 104, 754);
+  ctx.fillStyle = "rgba(223, 197, 155, 0.72)";
+  ctx.font = '500 20px "Be Vietnam Pro", sans-serif';
+  ctx.fillText("SỐ LƯỢNG", W - 104, 750);
 
-  ctx.fillStyle = "#e7cca6";
-  ctx.font = '600 46px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(`${state.guestCount} khách`, W - 104, 824);
+  ctx.fillStyle = "#dfc59b";
+  ctx.font = '400 46px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(`${state.guestCount} khách`, W - 104, 822);
 
   // 8. Confirmed Events List
   const evStartY = nameLines.length > 1 ? 956 : 920;
   ctx.textAlign = "left";
-  ctx.fillStyle = "rgba(231, 204, 166, 0.72)";
-  ctx.font = '600 22px "Newsreader", Georgia, serif';
+  ctx.fillStyle = "rgba(223, 197, 155, 0.72)";
+  ctx.font = '500 20px "Be Vietnam Pro", sans-serif';
   ctx.fillText("CÁC BUỔI THAM DỰ", 104, evStartY);
 
   let pillY = evStartY + 34;
   (state.selectedEventNames || []).slice(0, 5).forEach((evName) => {
-    ctx.fillStyle = "rgba(231, 204, 166, 0.12)";
-    ctx.strokeStyle = "rgba(231, 204, 166, 0.36)";
-    ctx.lineWidth = 1.5;
-    drawRoundedRect(ctx, 104, pillY, W - 208, 62, 8);
+    ctx.fillStyle = "rgba(223, 197, 155, 0.08)";
+    ctx.strokeStyle = "rgba(223, 197, 155, 0.28)";
+    ctx.lineWidth = 1.2;
+    drawRoundedRect(ctx, 104, pillY, W - 208, 62, 3);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#fdfaf6";
-    ctx.font = '500 28px "Newsreader", Georgia, serif';
-    ctx.fillText(`✓   ${evName}`, 134, pillY + 41);
+    ctx.fillStyle = "#f9f5ee";
+    ctx.font = '400 26px "Be Vietnam Pro", sans-serif';
+    ctx.fillText(`—   ${evName}`, 134, pillY + 41);
     pillY += 76;
   });
 
-  // 9. Footer & Barcode
+  // 9. Footer & Vermilion Lacquer Seal
   ctx.textAlign = "left";
-  ctx.fillStyle = "#e7cca6";
-  ctx.font = '400 32px "Stack Sans Notch", "Newsreader", Georgia, serif';
-  ctx.fillText(dateText, 104, 1372);
+  ctx.fillStyle = "#dfc59b";
+  ctx.font = '500 28px "Be Vietnam Pro", sans-serif';
+  ctx.fillText(dateText, 104, 1368);
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.56)";
-  ctx.font = '400 22px "Newsreader", Georgia, serif';
-  ctx.fillText("Rất hân hạnh được đón tiếp bạn trong ngày vui!", 104, 1408);
+  ctx.fillStyle = "rgba(249, 245, 238, 0.56)";
+  ctx.font = '400 22px "Be Vietnam Pro", sans-serif';
+  ctx.fillText("Rất hân hạnh được đón tiếp bạn trong ngày vui!", 104, 1406);
 
-  // Barcode graphic on bottom right
-  const barWidths = [6, 3, 8, 4, 3, 10, 4, 7, 3, 8, 4, 6, 3, 10, 4, 6, 3, 8, 5, 6];
-  let bx = W - 360;
-  ctx.fillStyle = "rgba(231, 204, 166, 0.85)";
-  barWidths.forEach((bw, idx) => {
-    if (idx % 2 === 0) {
-      ctx.fillRect(bx, 1342, bw * 1.6, 62);
-    }
-    bx += bw * 2.3;
-  });
+  // Minimal Square Vermilion Lacquer Seal in bottom-right
+  const sealSize = 84;
+  const sealX = W - 104 - sealSize;
+  const sealY = 1332;
+  ctx.fillStyle = "#961a27";
+  drawRoundedRect(ctx, sealX, sealY, sealSize, sealSize, 3);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(249, 245, 238, 0.45)";
+  ctx.lineWidth = 2;
+  drawRoundedRect(ctx, sealX + 7, sealY + 7, sealSize - 14, sealSize - 14, 2);
+  ctx.stroke();
+  ctx.fillStyle = "#f9f5ee";
+  ctx.textAlign = "center";
+  ctx.font = '600 22px "Cormorant Garamond", Georgia, serif';
+  ctx.fillText(WEDDING_CONFIG.couple.monogram, sealX + sealSize / 2, sealY + 50);
 
   // 10. Export PNG (safe In-App Browser overlay + standard download)
   const isInAppBrowser =

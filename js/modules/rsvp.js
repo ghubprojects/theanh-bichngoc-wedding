@@ -3,11 +3,11 @@ import { getEventDateParts } from "./calendar.js";
 import {
   copyToClipboard,
   escapeHtml,
-  launchConfetti,
+  launchLacquerSealEffect,
   showToast,
   stripVietnameseAccents,
-} from "./effects.js";
-import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js";
+} from "./effects.js?v=p3b";
+import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=p3";
 
 /**
  * RSVP kín (chống gửi trùng bằng submissionKey + nhớ phản hồi đã gửi)
@@ -268,7 +268,7 @@ function initRsvpForm(guestContext) {
 
       renderSuccessSummary(localState);
       if (attendance === "yes") {
-        launchConfetti();
+        launchLacquerSealEffect();
       }
       showToast("Đã ghi nhận xác nhận tham dự của bạn!");
     } catch {

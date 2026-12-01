@@ -77,30 +77,84 @@ export function showToast(message) {
   }, 3000);
 }
 
-export function launchConfetti() {
+export function launchLacquerSealEffect() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const layer = document.getElementById("confetti-layer");
-  if (!layer) return;
+  const canvas = document.getElementById("seal-particles-canvas");
+  if (!canvas) return;
 
-  const palette = ["#a81f32", "#e7cca6", "#efd0d5", "#ffffff", "#c2955e"];
-  const count = 42;
-  layer.innerHTML = "";
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-  for (let i = 0; i < count; i += 1) {
-    const piece = document.createElement("span");
-    piece.className = "confetti-piece";
-    piece.style.left = `${Math.random() * 100}%`;
-    piece.style.backgroundColor = palette[i % palette.length];
-    piece.style.setProperty("--dur", `${2 + Math.random() * 1.4}s`);
-    piece.style.setProperty("--delay", `${Math.random() * 0.45}s`);
-    piece.style.setProperty("--drift", `${(Math.random() - 0.5) * 160}px`);
-    piece.style.setProperty("--rot", `${360 + Math.random() * 540}deg`);
-    layer.appendChild(piece);
-  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const vw = window.innerWidth || 390;
+  const vh = window.innerHeight || 844;
+  canvas.width = Math.floor(vw * dpr);
+  canvas.height = Math.floor(vh * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  setTimeout(() => {
-    layer.innerHTML = "";
-  }, 4200);
+  const sealEl = document.querySelector(".rsvp-seal-stamp");
+  const rect = sealEl?.getBoundingClientRect();
+  const originX = rect && rect.width > 0 ? rect.left + rect.width * 0.5 : vw * 0.5;
+  const originY = rect && rect.height > 0 ? rect.top + rect.height * 0.5 : vh * 0.48;
+
+  const particles = Array.from({ length: 28 }, (_, i) => {
+    const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.35;
+    const speed = 1.2 + Math.random() * 2.4;
+    return {
+      x: originX + (Math.random() - 0.5) * 14,
+      y: originY + (Math.random() - 0.5) * 14,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 0.8,
+      size: 1.4 + Math.random() * 2.1,
+      alpha: 0.75 + Math.random() * 0.25,
+      color: i % 4 === 0 ? "#961a27" : i % 2 === 0 ? "#dfc59b" : "#c59f67",
+    };
+  });
+
+  const start = performance.now();
+  const duration = 2200;
+
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    ctx.clearRect(0, 0, vw, vh);
+
+    // Subtle vermilion seal shockwave ring
+    if (t < 0.42) {
+      const ringT = t / 0.42;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(originX, originY, 18 + ringT * 78, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(150, 26, 39, ${(1 - ringT) * 0.42})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.982;
+      p.vy = p.vy * 0.982 + 0.018;
+      const fade = 1 - Math.pow(t, 1.5);
+      if (fade <= 0.01) continue;
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha * fade;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (t < 1) {
+      requestAnimationFrame(tick);
+    } else {
+      ctx.clearRect(0, 0, vw, vh);
+    }
+  };
+
+  requestAnimationFrame(tick);
 }
 
 export function initScrollReveals() {
@@ -120,13 +174,13 @@ export function initScrollReveals() {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 240) {
           entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
         }
       }
     },
-    { threshold: 0.01, rootMargin: "0px 0px 180px 0px" }
+    { threshold: 0, rootMargin: "240px 0px 240px 0px" }
   );
 
   targets.forEach((el) => observer.observe(el));
@@ -149,13 +203,13 @@ export function observePhotoReveals(root = document) {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 120) {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 240) {
           entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
         }
       }
     },
-    { threshold: 0.01, rootMargin: "180px 0px 180px 0px" }
+    { threshold: 0, rootMargin: "240px 0px 240px 0px" }
   );
 
   targets.forEach((el) => observer.observe(el));
@@ -183,7 +237,7 @@ export function initTextAnimations() {
     });
 
   document
-    .querySelectorAll(".section-head__script, .interlude__script, .finale__script")
+    .querySelectorAll(".section-head__script, .interlude__script")
     .forEach((el) => el.classList.add("script-glide"));
 }
 

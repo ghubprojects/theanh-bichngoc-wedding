@@ -1,19 +1,28 @@
 import { WEDDING_CONFIG } from "../config/wedding.js";
 import { GALLERY_MANIFEST } from "../config/gallery-manifest.js";
-import { createPolaroidDeck } from "./card-stack.js";
-import { escapeHtml } from "./effects.js";
+import { escapeHtml, observePhotoReveals } from "./effects.js?v=p3b";
 import { refreshScrollDriven } from "./scroll-driven.js";
 
 /**
- * Gallery Polaroid Studio:
- * - 1 hàng tab chương chung (Dạ Tiệc Đỏ / Tinh Khôi / Việt Phục)
- * - Chồng thẻ Polaroid quẹt tay + dải ảnh chọn nhanh + Lightbox toàn màn hình
+ * Asymmetric Editorial Exhibition Gallery:
+ * - Desktop (>= 900px): 12-column museum grid with alternating feature & offset prints
+ * - Mobile (< 900px): smooth 60fps natural vertical editorial flow
+ * - Full-screen Lightbox with keyboard arrows, touch swipe, and neighbor preloading.
  */
+
+const EXHIBIT_SLOTS = [
+  "exhibit-item--hero",
+  "exhibit-item--offset",
+  "exhibit-item--tall",
+  "exhibit-item--wide",
+  "exhibit-item--compact",
+  "exhibit-item--feature",
+];
+
 export function initGallery() {
   const tabsEl = document.getElementById("gallery-tabs");
   const descEl = document.getElementById("gallery-chapter-desc");
-  const deckViewEl = document.getElementById("gallery-deck-view");
-  const filmstripEl = document.getElementById("gallery-filmstrip");
+  const exhibitionEl = document.getElementById("gallery-exhibition");
 
   const lightbox = document.getElementById("lightbox");
   const lbImg = document.getElementById("lightbox-img");
@@ -23,7 +32,7 @@ export function initGallery() {
   const lbPrev = document.getElementById("lightbox-prev");
   const lbNext = document.getElementById("lightbox-next");
 
-  if (!tabsEl || !deckViewEl) return;
+  if (!tabsEl || !exhibitionEl) return;
 
   const chapters = WEDDING_CONFIG.galleryChapters || [];
   let activeChapterId = chapters[0]?.id || "do-co-dien";
@@ -33,46 +42,10 @@ export function initGallery() {
 
   function preloadPhoto(index) {
     if (!activePhotos.length) return;
-    const idx =
-      ((index % activePhotos.length) + activePhotos.length) %
-      activePhotos.length;
+    const idx = ((index % activePhotos.length) + activePhotos.length) % activePhotos.length;
     const img = new Image();
     img.src = activePhotos[idx].src;
   }
-
-  function syncFilmstripActive(activeIdx) {
-    if (!filmstripEl) return;
-    const thumbs = filmstripEl.querySelectorAll(".filmstrip-thumb");
-    let activeThumb = null;
-
-    thumbs.forEach((btn, i) => {
-      const isActive = i === activeIdx;
-      btn.classList.toggle("is-active", isActive);
-      btn.setAttribute("aria-selected", String(isActive));
-      if (isActive) activeThumb = btn;
-    });
-
-    // Chỉ cuộn ngang bên trong filmstrip khi ở layout 1 hàng (không gây nhảy cuộn dọc)
-    if (activeThumb && filmstripEl.scrollWidth > filmstripEl.clientWidth + 4) {
-      const targetLeft =
-        activeThumb.offsetLeft -
-        (filmstripEl.clientWidth - activeThumb.offsetWidth) / 2;
-      filmstripEl.scrollTo({
-        left: Math.max(0, targetLeft),
-        behavior: "smooth",
-      });
-    }
-  }
-
-  const deck = createPolaroidDeck({
-    onIndexChange(idx) {
-      syncFilmstripActive(idx);
-    },
-    onOpenLightbox(idx) {
-      lastTriggerEl = document.getElementById("stack-zoom");
-      openLightbox(idx);
-    },
-  });
 
   function renderTabs() {
     tabsEl.innerHTML = chapters
@@ -88,47 +61,61 @@ export function initGallery() {
             aria-selected="${isActive}"
           >
             <span>${escapeHtml(ch.title)}</span>
-            <span class="gallery-tab__count">${count}</span>
+            <span class="gallery-tab__count">${String(count).padStart(2, "0")}</span>
           </button>
         `;
       })
       .join("");
   }
 
-  function renderFilmstrip(photos, activeIdx = 0) {
-    if (!filmstripEl) return;
-    filmstripEl.innerHTML = photos
+  function renderExhibition(photos) {
+    const totalStr = String(photos.length).padStart(2, "0");
+
+    exhibitionEl.classList.add("is-switching");
+    exhibitionEl.innerHTML = photos
       .map((photo, idx) => {
+        const slotClass = EXHIBIT_SLOTS[idx % EXHIBIT_SLOTS.length];
         const numStr = String(idx + 1).padStart(2, "0");
-        const isActive = idx === activeIdx;
         return `
-          <button
-            type="button"
-            class="filmstrip-thumb${isActive ? " is-active" : ""}"
-            data-index="${idx}"
-            role="option"
-            aria-selected="${isActive}"
-            aria-label="Chọn ảnh ${numStr}: ${escapeHtml(photo.caption)}"
-          >
-            <img
-              src="${escapeHtml(photo.thumb || photo.src)}"
-              alt="${escapeHtml(photo.caption)}"
-              loading="lazy"
-              decoding="async"
-            />
-          </button>
+          <figure class="exhibit-item ${slotClass} reveal-photo" style="--gi: ${idx % 4}">
+            <button
+              type="button"
+              class="exhibit-item__btn"
+              data-index="${idx}"
+              data-cursor="XEM"
+              aria-label="Phóng to ảnh ${numStr}: ${escapeHtml(photo.caption)}"
+            >
+              <div class="exhibit-item__media">
+                <img
+                  src="${escapeHtml(photo.src)}"
+                  alt="${escapeHtml(photo.caption)}"
+                  width="${photo.w || 960}"
+                  height="${photo.h || 1440}"
+                  loading="${idx < 2 ? "eager" : "lazy"}"
+                  decoding="async"
+                />
+              </div>
+              <figcaption class="exhibit-item__meta">
+                <span class="exhibit-item__num">${numStr} / ${totalStr}</span>
+                <span class="exhibit-item__caption">${escapeHtml(photo.caption)}</span>
+              </figcaption>
+            </button>
+          </figure>
         `;
       })
       .join("");
 
-    if (filmstripEl.scrollWidth > filmstripEl.clientWidth + 4) {
-      filmstripEl.scrollLeft = 0;
-    }
+    requestAnimationFrame(() => {
+      exhibitionEl.classList.remove("is-switching");
+      observePhotoReveals(exhibitionEl);
+      refreshScrollDriven();
+    });
   }
 
   function renderChapter(chapterId) {
     const chapter =
-      chapters.find((c) => c.id === chapterId) || chapters[0] || { id: chapterId, title: "", subtitle: "" };
+      chapters.find((c) => c.id === chapterId) ||
+      chapters[0] || { id: chapterId, title: "", subtitle: "" };
     activeChapterId = chapter.id;
     activePhotos = GALLERY_MANIFEST[activeChapterId] || [];
 
@@ -144,18 +131,7 @@ export function initGallery() {
       descEl.hidden = !subtitle;
     }
 
-    const chapterIdx = Math.max(
-      0,
-      chapters.findIndex((c) => c.id === chapter.id)
-    );
-    const chapterMeta = `Bộ ${String(chapterIdx + 1).padStart(
-      2,
-      "0"
-    )} · ${String(activePhotos.length).padStart(2, "0")} ảnh`;
-
-    renderFilmstrip(activePhotos, 0);
-    deck.setPhotos(activePhotos, chapter.title || "", 0, chapterMeta);
-    refreshScrollDriven();
+    renderExhibition(activePhotos);
   }
 
   function showLightboxPhoto(index) {
@@ -184,7 +160,6 @@ export function initGallery() {
       ).padStart(2, "0")}`;
     }
 
-    // Preload cả ảnh kế tiếp và ảnh trước đó
     preloadPhoto(currentIndex + 1);
     preloadPhoto(currentIndex - 1);
   }
@@ -212,12 +187,13 @@ export function initGallery() {
     renderChapter(btn.dataset.chapter);
   });
 
-  filmstripEl?.addEventListener("click", (e) => {
-    const thumb = e.target.closest(".filmstrip-thumb");
-    if (!thumb) return;
-    const idx = Number(thumb.dataset.index);
+  exhibitionEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".exhibit-item__btn");
+    if (!btn) return;
+    const idx = Number(btn.dataset.index);
     if (!Number.isNaN(idx)) {
-      deck.goTo(idx);
+      lastTriggerEl = btn;
+      openLightbox(idx);
     }
   });
 

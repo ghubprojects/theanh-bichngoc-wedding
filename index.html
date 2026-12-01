@@ -36,9 +36,9 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/tokens.css?v=p2b" />
-  <link rel="stylesheet" href="css/base.css?v=p2b" />
-  <link rel="stylesheet" href="css/sections.css?v=p2b" />
+  <link rel="stylesheet" href="css/tokens.css?v=p3b" />
+  <link rel="stylesheet" href="css/base.css?v=p3b" />
+  <link rel="stylesheet" href="css/sections.css?v=p3b" />
   <script>
     if (new URLSearchParams(window.location.search).get("open") === "1") {
       document.documentElement.classList.add("skip-premiere");
@@ -442,13 +442,19 @@
     </section>
 
     <!-- ====================================================================
-         CHƯƠNG 4: LỊCH TRÌNH ĐA NGÀY
+         CHƯƠNG 4: LỊCH TRÌNH ĐA NGÀY (ARCHITECTURAL LACQUER LEDGER)
          ==================================================================== -->
-    <section class="section-block surface-charcoal" id="events">
+    <section class="section-block surface-lacquer" id="events">
+      <aside class="chapter-rail" aria-hidden="true">05 · LỊCH TRÌNH</aside>
       <div class="container">
-        <div class="section-head reveal">
-          <p class="section-head__script">The Schedule</p>
-          <h2 class="section-head__title">Thời Gian &amp; Địa Điểm</h2>
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="section-head__script">The Schedule</p>
+            <h2 class="section-head__title">Thời Gian &amp; Địa Điểm</h2>
+          </div>
+          <p class="section-head__sub">
+            Lịch trình các buổi lễ và tiệc chung vui cùng hai bên gia đình.
+          </p>
         </div>
 
         <div class="audience-banner" id="audience-banner" hidden></div>
@@ -458,80 +464,35 @@
     </section>
 
     <!-- ====================================================================
-         CHƯƠNG 5: ALBUM ẢNH CƯỚI & CHỒNG ẢNH QUẸT TAY VẬT LÝ
+         CHƯƠNG 5: ALBUM ẢNH CƯỚI (ASYMMETRIC EDITORIAL EXHIBITION)
          ==================================================================== -->
-    <section class="section-block surface-blush" id="gallery">
+    <section class="section-block surface-paper" id="gallery">
+      <aside class="chapter-rail" aria-hidden="true">06 · ALBUM</aside>
       <div class="container">
-        <div class="section-head reveal">
-          <p class="section-head__script">Our Memories</p>
-          <h2 class="section-head__title">Album Ảnh Cưới</h2>
-        </div>
-
-        <!-- Thanh chọn chương ảnh Polaroid -->
-        <div class="gallery-toolbar reveal">
-          <div class="gallery-tabs-wrap">
-            <div class="gallery-tabs" id="gallery-tabs" role="tablist" aria-label="Chọn chương album"></div>
+        <div class="section-head section-head--split reveal">
+          <div>
+            <p class="section-head__script">Our Memories</p>
+            <h2 class="section-head__title">Album Ảnh Cưới</h2>
+          </div>
+          <div class="gallery-toolbar">
+            <div class="gallery-tabs-wrap">
+              <div class="gallery-tabs" id="gallery-tabs" role="tablist" aria-label="Chọn chương album"></div>
+            </div>
           </div>
         </div>
         <p class="gallery-chapter-desc reveal" id="gallery-chapter-desc"></p>
 
-        <!-- Chồng thẻ Polaroid quẹt tay + dải ảnh chọn nhanh -->
-        <div class="gallery-deck-view" id="gallery-deck-view">
-          <div class="stack-showcase reveal-scale">
-            <div class="stack-deck-col">
-              <div class="stack-stage">
-                <div
-                  class="photo-stack"
-                  id="photo-stack"
-                  aria-label="Chồng thẻ Polaroid — kéo sang trái hoặc phải để xem ảnh tiếp theo"
-                ></div>
-              </div>
-
-              <div class="stack-controls">
-                <button type="button" class="stack-ctrl-btn" id="stack-prev" aria-label="Ảnh trước">
-                  ←
-                </button>
-                <span class="stack-counter" id="stack-counter">01 / 09</span>
-                <button
-                  type="button"
-                  class="stack-ctrl-btn stack-ctrl-btn--zoom"
-                  id="stack-zoom"
-                  aria-label="Phóng to ảnh hiện tại"
-                  title="Phóng to ảnh"
-                >
-                  ⤢
-                </button>
-                <button type="button" class="stack-ctrl-btn" id="stack-next" aria-label="Ảnh tiếp theo">
-                  →
-                </button>
-              </div>
-            </div>
-
-            <div class="stack-info-col">
-              <div class="stack-info__head">
-                <p class="stack-info__caption" id="stack-caption">
-                  “Vũ điệu dưới mưa hoa trắng”
-                </p>
-                <p class="stack-info__hint">Kéo thẻ hoặc chọn nhanh ảnh bên dưới</p>
-              </div>
-              <div
-                class="gallery-filmstrip"
-                id="gallery-filmstrip"
-                role="listbox"
-                aria-label="Danh sách ảnh trong bộ"
-              ></div>
-            </div>
-          </div>
-        </div>
+        <div class="gallery-exhibition" id="gallery-exhibition" aria-live="polite"></div>
       </div>
     </section>
 
     <!-- ====================================================================
          CHƯƠNG 6: XÁC NHẬN THAM DỰ (RSVP KÍN) & HỘP HỶ
          ==================================================================== -->
-    <section class="section-block surface-ivory" id="rsvp">
+    <section class="section-block surface-paper-warm" id="rsvp">
+      <aside class="chapter-rail" aria-hidden="true">07 · XÁC NHẬN</aside>
       <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head section-head--left reveal">
           <p class="section-head__script">R.S.V.P</p>
           <h2 class="section-head__title">Xác Nhận Tham Dự</h2>
           <p class="section-head__sub">
@@ -541,7 +502,7 @@
 
         <div class="rsvp-grid">
           <div class="rsvp-photo-col reveal">
-            <figure class="rsvp-photo-card">
+            <figure class="rsvp-photo-card reveal-photo">
               <img
                 id="rsvp-img"
                 src="assets/images/highlights/rsvp-invite.webp"
@@ -622,12 +583,12 @@
             </form>
 
             <div class="rsvp-success" id="rsvp-success" hidden>
-              <div class="rsvp-success__badge" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
+              <div class="rsvp-seal-stamp" aria-hidden="true">
+                <div class="lacquer-seal lacquer-seal--lg">
+                  <span>A·N</span>
+                </div>
               </div>
-              <h3 class="rsvp-success__title">Đã Xác Nhận Tham Dự!</h3>
+              <h3 class="rsvp-success__title">Đã Xác Nhận Tham Dự</h3>
               <p class="rsvp-success__desc" id="rsvp-success-desc"></p>
 
               <!-- Thiệp xác nhận cá nhân hóa hiện ngay sau khi gửi -->
@@ -649,7 +610,7 @@
         <div class="gift-strip reveal" id="gift-trigger-card">
           <div class="gift-strip__lead">
             <div class="gift-card__icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                 <rect x="3" y="8" width="18" height="4" rx="1" />
                 <path d="M12 8v13" />
                 <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
@@ -668,20 +629,31 @@
     </section>
 
     <!-- ====================================================================
-         KHÚC KẾT CẢM ƠN (FULL-HEIGHT SCROLL-DRIVEN CURTAIN FINALE)
+         KHÚC KẾT CẢM ƠN (FULL-BLEED CINEMA POSTER FINALE)
          ==================================================================== -->
-    <section class="finale surface-velvet" id="finale">
+    <section class="finale surface-lacquer" id="finale">
       <div class="finale__curtain" id="finale-curtain">
         <div class="finale__aura" aria-hidden="true"></div>
+
+        <div class="finale__frame" id="finale-frame">
+          <img
+            id="finale-img"
+            src="assets/images/highlights/finale-bow.webp"
+            alt="Cô dâu và chú rể cúi chào cảm ơn khách mời"
+            loading="lazy"
+          />
+        </div>
 
         <div class="container finale__container">
           <div class="finale__inner">
             <div class="finale__copy" id="finale-copy">
-              <p class="finale__script">Thank You</p>
+              <div class="finale__top-copy">
+                <p class="finale__script">Thank You</p>
 
-              <p class="finale__thanks" id="finale-thanks">
-                “Cảm ơn bạn đã dành thời gian đến chung vui trong ngày trọng đại. Rất hân hạnh được đón tiếp bạn vào tháng 01 này!”
-              </p>
+                <p class="finale__thanks" id="finale-thanks">
+                  “Cảm ơn bạn đã dành thời gian đến chung vui trong ngày trọng đại. Rất hân hạnh được đón tiếp bạn vào tháng 01 này!”
+                </p>
+              </div>
 
               <div class="finale__meta-row">
                 <div>
@@ -691,15 +663,6 @@
                   <p class="finale__date" id="finale-date">19 · 01 · 2027</p>
                 </div>
               </div>
-            </div>
-
-            <div class="finale__frame" id="finale-frame">
-              <img
-                id="finale-img"
-                src="assets/images/highlights/finale-bow.webp"
-                alt="Cô dâu và chú rể cúi chào cảm ơn khách mời"
-                loading="lazy"
-              />
             </div>
           </div>
 
@@ -824,6 +787,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/lenis@1.3.26/dist/lenis.min.js" defer></script>
-  <script type="module" src="js/main.js?v=p2b"></script>
+  <script type="module" src="js/main.js?v=p3b"></script>
 </body>
 </html>
