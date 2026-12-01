@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Công Cụ Tạo Link Mời Cá Nhân Hóa — Wedding Invitation</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Italianno&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/generator.css" />
+</head>
+<body class="gen-page surface-ivory">
+  <header class="gen-header">
+    <div class="container">
+      <a href="index.html" class="gen-header__back">← Quay lại xem thiệp chính</a>
+      <p class="gen-header__script">Private Tool</p>
+      <h1 class="gen-header__title">Tạo Link Mời Cá Nhân Hóa</h1>
+      <p class="gen-header__sub">
+        Dành riêng cho Cô dâu &amp; Chú rể: chọn đúng những buổi muốn mời từng nhóm khách, chọn giọng lời mời phù hợp (trang trọng hoặc thân mật) rồi copy gửi Zalo trong 1 chạm.
+      </p>
+    </div>
+  </header>
+
+  <main class="gen-main">
+    <div class="container">
+      <div class="gen-grid">
+        <!-- Cột trái: Thiết lập -->
+        <section class="gen-panel">
+          <h2 class="gen-panel__title">1. Thiết Lập Nhóm Mời</h2>
+
+          <div class="form-group">
+            <label class="form-label" for="gen-base-url">Đường dẫn website thiệp cưới</label>
+            <input class="form-input" type="url" id="gen-base-url" />
+            <span class="form-helper">Tự động nhận diện tên miền hiện tại khi đã đưa web lên mạng.</span>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">Chọn nhanh nhóm sự kiện</span>
+            <div class="preset-grid" id="gen-presets"></div>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">Hoặc tick chọn chính xác từng buổi</span>
+            <div class="event-checks" id="gen-event-checks"></div>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">Giọng điệu tin nhắn Zalo</span>
+            <div class="tone-grid">
+              <label class="tone-option">
+                <input type="radio" name="zaloTone" value="casual" checked />
+                <span>Thân mật (Bạn bè / Đồng nghiệp)</span>
+              </label>
+              <label class="tone-option">
+                <input type="radio" name="zaloTone" value="formal" />
+                <span>Trang trọng (Người lớn / Sếp)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="gen-lead">Lời dẫn trên thiệp (để trống dùng mặc định)</label>
+            <input
+              class="form-input"
+              type="text"
+              id="gen-lead"
+              placeholder="Ví dụ: Kính mời Cô Chú / Thân mời chiến hữu"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="toggle-row">
+              <span>Ẩn nút “Gửi Quà Mừng Cưới” cho nhóm khách này</span>
+              <input type="checkbox" id="gen-hide-gift" />
+            </label>
+            <span class="form-helper">Tinh tế khi gửi thiệp cho ông bà, cô chú lớn tuổi.</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="gen-guests">Danh sách tên khách mời (mỗi dòng 1 khách)</label>
+            <textarea
+              class="form-textarea"
+              id="gen-guests"
+              rows="6"
+              placeholder="Anh Minh &amp; Gia đình&#10;Chị Hương&#10;Bạn Tuấn Anh"
+            >Anh Minh &amp; Gia đình
+Chị Lan Phương
+Bạn Hoàng Nam</textarea>
+            <span class="form-helper">Có thể copy cả cột tên từ Excel/Google Sheets dán thẳng vào đây.</span>
+          </div>
+        </section>
+
+        <!-- Cột phải: Kết quả link mời -->
+        <section class="gen-panel">
+          <div class="gen-results-head">
+            <h2 class="gen-panel__title" style="margin: 0; border: 0; padding: 0;">2. Danh Sách Link Gửi Zalo</h2>
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+              <span class="gen-count-badge" id="gen-count-badge">3 thiệp mời</span>
+              <button type="button" class="mini-btn mini-btn--primary" id="gen-copy-all">
+                Copy Tất Cả Link
+              </button>
+            </div>
+          </div>
+
+          <div class="result-list" id="gen-results"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/generator.js"></script>
+</body>
+</html>

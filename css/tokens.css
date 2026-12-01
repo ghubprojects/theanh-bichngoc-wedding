@@ -1,0 +1,73 @@
+/* ==========================================================================
+   DESIGN TOKENS — MODERN KOREAN EDITORIAL WEDDING
+   Airy Warm Ivory · Wine Rose Accent · Soft Glass · Fluid Curves
+   ========================================================================== */
+
+:root {
+  /* Luminous Warm Surfaces (harmonized with red studio photos & editorial serif) */
+  --bg-ivory: #fdfaf6;
+  --bg-blush: #f7efe8;
+  --bg-card: #ffffff;
+  --bg-rose-tint: #fbeef0;
+  --bg-velvet: #180d11;
+  --bg-velvet-soft: #26151b;
+  --bg-charcoal: #181416;
+  --bg-charcoal-soft: #221c1f;
+  --hairline-dark: rgba(255, 255, 255, 0.14);
+
+  /* Vibrant Warm Lacquer Rose & Champagne Gold */
+  --rose-700: #861626;
+  --rose-600: #a81f32;
+  --rose-500: #c33348;
+  --rose-200: #efd0d5;
+  --champagne-500: #c2955e;
+  --champagne-300: #e7cca6;
+
+  /* Crisp Warm Neutrals */
+  --ink-900: #1e181b;
+  --ink-700: #453a3f;
+  --ink-500: #75686e;
+  --ink-400: #a1959a;
+
+  /* Subtle Soft Borders & Glass */
+  --border-soft: rgba(30, 24, 27, 0.08);
+  --border-med: rgba(30, 24, 27, 0.14);
+  --border-rose: rgba(168, 31, 50, 0.22);
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-dark: rgba(27, 19, 22, 0.48);
+
+  /* Soft Layered Shadows */
+  --shadow-xs: 0 4px 16px -4px rgba(30, 24, 27, 0.06);
+  --shadow-sm: 0 12px 32px -12px rgba(30, 24, 27, 0.09);
+  --shadow-md: 0 24px 56px -18px rgba(30, 24, 27, 0.14);
+  --shadow-rose: 0 14px 32px -10px rgba(168, 31, 50, 0.34);
+
+  /* Architectural Editorial Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-pill: 999px;
+
+  /* Typography — s-tmro.com Editorial Pairing (Cormorant Garamond + Newsreader + Italianno + Stack Sans Notch/Headline) */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Newsreader", Georgia, serif;
+  --font-script: "Italianno", cursive;
+  --font-arch: "Stack Sans Notch", "Stack Sans Headline", var(--font-sans);
+  --font-num: "Stack Sans Headline", "Stack Sans Notch", var(--font-sans);
+  --display-variation: normal;
+  --display-weight: 600;
+  --display-tracking: -0.005em;
+  --script-style: normal;
+
+  /* Layout */
+  --container-max: 1180px;
+  --container-reading: 940px;
+  --pad-x: clamp(1.15rem, 4.2vw, 2.75rem);
+  --section-y: clamp(4.25rem, 8vw, 7rem);
+
+  /* Fluid Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-studio: cubic-bezier(0.4, 0.4, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
