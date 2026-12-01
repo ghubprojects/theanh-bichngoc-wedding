@@ -1,8 +1,8 @@
 /**
- * Nghi thức mở màn MV Premiere 1 chạm:
- * - Bấm "Mở Thiệp & Lên Nhạc" -> kích hoạt âm thanh đồng bộ trong cử chỉ người dùng
- * - Chạy montage nhanh 3 nhịp ảnh (Tinh khôi -> Vũ điệu hoa trắng -> Việt phục Song Hỷ) trong 1.5s
- * - Kéo rèm điện ảnh lên mở thẳng vào Hero với Ken Burns slow-zoom.
+ * Nghi thức mở màn Premiere 1 chạm:
+ * - Bấm "Mở Thiệp & Bật Nhạc" -> kích hoạt âm thanh đồng bộ trong cử chỉ người dùng
+ * - Chuyển cảnh mượt 3 nhịp ảnh điện ảnh (~1.35s)
+ * - Kéo rèm lên mở thẳng vào Hero với Ken Burns slow-zoom.
  */
 export function initPremiere({ guestContext, onStartMusic, onRevealHero }) {
   const overlay = document.getElementById("premiere-overlay");
@@ -34,7 +34,7 @@ export function initPremiere({ guestContext, onStartMusic, onRevealHero }) {
   let started = false;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const finishCurtain = (delayMs = 760) => {
+  const finishCurtain = (delayMs = 820) => {
     overlay.classList.add("is-wiping");
     revealSite();
     setTimeout(() => {
@@ -53,11 +53,11 @@ export function initPremiere({ guestContext, onStartMusic, onRevealHero }) {
 
     if (reducedMotion || !withMusic) {
       overlay.classList.add("is-silent-exit");
-      finishCurtain(withMusic ? 260 : 620);
+      finishCurtain(withMusic ? 300 : 620);
       return;
     }
 
-    // Giai đoạn 1: Đưa intro lên & bật dàn montage 3 nhịp (tổng ~1.1s gọn nhanh)
+    // Giai đoạn 1: Ẩn intro & chuyển mượt 3 nhịp ảnh điện ảnh (~1.35s)
     overlay.classList.add("is-playing-montage");
 
     const activateBeat = (idx) => {
@@ -67,14 +67,14 @@ export function initPremiere({ guestContext, onStartMusic, onRevealHero }) {
       });
     };
 
-    setTimeout(() => activateBeat(0), 80);
-    setTimeout(() => activateBeat(1), 420);
-    setTimeout(() => activateBeat(2), 760);
+    setTimeout(() => activateBeat(0), 100);
+    setTimeout(() => activateBeat(1), 500);
+    setTimeout(() => activateBeat(2), 900);
 
-    // Giai đoạn 2: Kéo rèm lên & vào Hero ngay nhịp cao trào
+    // Giai đoạn 2: Kéo rèm điện ảnh lên vào Hero
     setTimeout(() => {
-      finishCurtain(640);
-    }, 1120);
+      finishCurtain(740);
+    }, 1340);
   };
 
   playBtn?.addEventListener("click", () => runPremiere(true));

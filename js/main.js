@@ -1,7 +1,7 @@
 import { WEDDING_CONFIG } from "./config/wedding.js";
 import { getGuestContext } from "./modules/personalization.js";
 import { createMusicController } from "./modules/audio.js";
-import { initPremiere } from "./modules/premiere.js";
+import { initPremiere } from "./modules/premiere.js?v=p2b";
 import {
   buildGoogleCalendarUrl,
   getEventDateParts,
@@ -9,7 +9,7 @@ import {
   renderMonthlyCalendar,
 } from "./modules/calendar.js";
 import { initGallery } from "./modules/gallery.js";
-import { initRingCeremony } from "./modules/ring-ceremony.js";
+import { initRingCeremony } from "./modules/ring-ceremony.js?v=p2b";
 import {
   initScrollDrivenAnimations,
   refreshScrollDriven,
