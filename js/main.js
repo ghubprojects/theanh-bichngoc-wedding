@@ -1,20 +1,20 @@
-import { WEDDING_CONFIG } from "./config/wedding.js";
-import { getGuestContext } from "./modules/personalization.js";
-import { createMusicController } from "./modules/audio.js";
-import { initPremiere } from "./modules/premiere.js?v=p4";
+import { WEDDING_CONFIG } from "./config/wedding.js?v=p5";
+import { getGuestContext } from "./modules/personalization.js?v=p5";
+import { createMusicController } from "./modules/audio.js?v=p5";
+import { initPremiere } from "./modules/premiere.js?v=p5";
 import {
   buildGoogleCalendarUrl,
   getEventDateParts,
   initCountdown,
   renderMonthlyCalendar,
-} from "./modules/calendar.js?v=p4";
-import { initGallery } from "./modules/gallery.js?v=p4";
-import { initRingCeremony } from "./modules/ring-ceremony.js?v=p4";
+} from "./modules/calendar.js?v=p5";
+import { initGallery } from "./modules/gallery.js?v=p5";
+import { initRingCeremony } from "./modules/ring-ceremony.js?v=p5";
 import {
   initScrollDrivenAnimations,
   refreshScrollDriven,
-} from "./modules/scroll-driven.js?v=p4";
-import { initRsvpAndGift } from "./modules/rsvp.js?v=p4";
+} from "./modules/scroll-driven.js?v=p5";
+import { initRsvpAndGift } from "./modules/rsvp.js?v=p5";
 import {
   escapeHtml,
   initChromeAndParallax,
@@ -26,7 +26,7 @@ import {
   initTextAnimations,
   observePhotoReveals,
   scrollToTarget,
-} from "./modules/effects.js?v=p4";
+} from "./modules/effects.js?v=p5";
 
 function setText(id, value) {
   const el = document.getElementById(id);
@@ -161,7 +161,11 @@ function renderEventsSection(ctx) {
                     <span class="event-card__lunar">${escapeHtml(ev.dateLunar)}</span>
                   </div>
                 </div>
-                <span class="event-card__time">${escapeHtml(ev.timeDisplay)}</span>
+                ${
+                  ev.timeDisplay
+                    ? `<span class="event-card__time">${escapeHtml(ev.timeDisplay)}</span>`
+                    : ""
+                }
               </div>
 
               <div class="event-card__info">
@@ -286,7 +290,7 @@ function bootstrap() {
     onRevealHero: () => initScrollReveals(),
   });
 
-  initCountdown(ctx.primaryEvent.isoStart, ctx.countdownLabel);
+  initCountdown(ctx.countdownIso, ctx.countdownLabel);
   initGallery();
   initRsvpAndGift(ctx);
   initChromeAndParallax();

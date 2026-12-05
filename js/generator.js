@@ -1,5 +1,6 @@
-import { WEDDING_CONFIG } from "./config/wedding.js";
-import { copyToClipboard, escapeHtml, showToast } from "./modules/effects.js";
+import { WEDDING_CONFIG } from "./config/wedding.js?v=p5";
+import { parseUrlTime } from "./modules/personalization.js?v=p5";
+import { copyToClipboard, escapeHtml, showToast } from "./modules/effects.js?v=p5";
 
 function formatVietnameseList(items) {
   if (items.length === 0) return "";
@@ -14,10 +15,16 @@ function initGenerator() {
   const leadInput = document.getElementById("gen-lead");
   const presetGrid = document.getElementById("gen-presets");
   const eventChecksEl = document.getElementById("gen-event-checks");
+  const banquetTimeGroup = document.getElementById("gen-banquet-time-group");
+  const banquetTimeInput = document.getElementById("gen-banquet-time");
+  const banquetTimeClearBtn = document.getElementById("gen-banquet-time-clear");
+  const timePresetsEl = document.getElementById("gen-time-presets");
   const hideGiftCheckbox = document.getElementById("gen-hide-gift");
   const resultListEl = document.getElementById("gen-results");
   const countBadge = document.getElementById("gen-count-badge");
   const copyAllBtn = document.getElementById("gen-copy-all");
+
+  const eventById = new Map(WEDDING_CONFIG.events.map((ev) => [ev.id, ev]));
 
   const detectedBase = new URL("index.html", window.location.href).href.replace(
     /index\.html$/,
@@ -27,6 +34,10 @@ function initGenerator() {
 
   let activePresetKey = "nha-trai";
   let selectedEventIds = new Set(WEDDING_CONFIG.presets["nha-trai"].eventIds);
+
+  const getValidBanquetTime = () => parseUrlTime(banquetTimeInput?.value || "");
+  const needsBanquetTime = () =>
+    [...selectedEventIds].some((id) => eventById.get(id)?.requiresUrlTime);
 
   const presetEntries = Object.entries(WEDDING_CONFIG.presets);
   presetGrid.innerHTML = presetEntries
@@ -42,22 +53,51 @@ function initGenerator() {
     .join("");
 
   eventChecksEl.innerHTML = WEDDING_CONFIG.events
-    .map(
-      (ev) => `
+    .map((ev) => {
+      const timeLabel = ev.requiresUrlTime
+        ? "Chưa chọn giờ"
+        : ev.timeDisplay || "Cả ngày";
+      return `
       <label class="event-check-item">
         <input type="checkbox" value="${escapeHtml(ev.id)}" ${
         selectedEventIds.has(ev.id) ? "checked" : ""
       } />
         <span>
           <strong>${escapeHtml(ev.shortTitle)}</strong>
-          <span style="color: var(--ink-500); font-size: 0.78rem;"> — ${escapeHtml(
-            ev.timeDisplay
-          )}, ${escapeHtml(ev.dateSolar)}</span>
+          <span style="color: var(--ink-500); font-size: 0.78rem;" data-ev-meta="${escapeHtml(
+            ev.id
+          )}"> — ${escapeHtml(timeLabel)}, ${escapeHtml(ev.dateSolar)}</span>
         </span>
       </label>
-    `
-    )
+    `;
+    })
     .join("");
+
+  const syncBanquetTimeGroup = () => {
+    const requiresTime = needsBanquetTime();
+    const validTime = getValidBanquetTime();
+
+    if (banquetTimeGroup) {
+      banquetTimeGroup.hidden = !requiresTime;
+    }
+    timePresetsEl?.querySelectorAll(".time-chip").forEach((chip) => {
+      chip.classList.toggle("is-active", chip.dataset.time === validTime);
+    });
+    if (banquetTimeClearBtn) {
+      banquetTimeClearBtn.disabled = !banquetTimeInput?.value;
+    }
+
+    eventChecksEl.querySelectorAll("[data-ev-meta]").forEach((metaEl) => {
+      const ev = eventById.get(metaEl.dataset.evMeta);
+      if (!ev) return;
+      const timeLabel = ev.requiresUrlTime
+        ? validTime || "Chưa chọn giờ (bắt buộc)"
+        : ev.timeDisplay;
+      metaEl.textContent = ` — ${timeLabel}, ${ev.dateSolar}`;
+    });
+
+    return { requiresTime, validTime };
+  };
 
   const syncCheckboxesFromSet = () => {
     eventChecksEl.querySelectorAll("input[type='checkbox']").forEach((cb) => {
@@ -75,7 +115,7 @@ function initGenerator() {
     return null;
   };
 
-  const buildUrlForGuest = (guestName) => {
+  const buildUrlForGuest = (guestName, validTime) => {
     const rawBase = (baseUrlInput?.value || detectedBase).trim();
     const base =
       rawBase.endsWith("/") || rawBase.endsWith(".html")
@@ -95,6 +135,10 @@ function initGenerator() {
       params.set("events", ordered.join(","));
     }
 
+    if (needsBanquetTime() && validTime) {
+      params.set("time", validTime);
+    }
+
     const customLead = (leadInput?.value || "").trim();
     if (customLead) params.set("lead", customLead);
     if (hideGiftCheckbox?.checked) params.set("gift", "0");
@@ -106,11 +150,16 @@ function initGenerator() {
   const getSelectedTone = () =>
     document.querySelector('input[name="zaloTone"]:checked')?.value || "casual";
 
-  const buildZaloMessage = (guestName, url) => {
+  const buildZaloMessage = (guestName, url, validTime) => {
     const couple = `${WEDDING_CONFIG.couple.groom.shortName} & ${WEDDING_CONFIG.couple.bride.shortName}`;
     const invitedTitles = WEDDING_CONFIG.events
       .filter((e) => selectedEventIds.has(e.id))
-      .map((e) => `${e.shortTitle} (${e.timeDisplay} ngày ${e.dateSolar})`);
+      .map((e) => {
+        const resolvedTime = e.requiresUrlTime ? validTime : e.timeDisplay;
+        return resolvedTime
+          ? `${e.shortTitle} (${resolvedTime} ngày ${e.dateSolar})`
+          : `${e.shortTitle} (ngày ${e.dateSolar})`;
+      });
 
     const eventPhrase =
       invitedTitles.length > 0
@@ -130,6 +179,8 @@ function initGenerator() {
   };
 
   const renderResults = () => {
+    const { requiresTime, validTime } = syncBanquetTimeGroup();
+
     const lines = (guestsTextarea?.value || "")
       .split(/\r?\n/)
       .map((s) => s.trim())
@@ -138,9 +189,33 @@ function initGenerator() {
     const guests = lines.length > 0 ? lines : ["Anh Minh & Gia đình"];
     if (countBadge) countBadge.textContent = `${guests.length} thiệp mời`;
 
+    if (requiresTime && !validTime) {
+      if (copyAllBtn) {
+        copyAllBtn.disabled = true;
+        copyAllBtn.onclick = null;
+      }
+      resultListEl.innerHTML = `
+        <div class="gen-time-blocked">
+          <h3 class="gen-time-blocked__title">Cần chọn giờ Tiệc Thân Mật (17/01/2027)</h3>
+          <p class="gen-time-blocked__desc">
+            Nhóm khách bạn đang chọn có tham dự <strong>Tiệc Thân Mật</strong>. Để tránh gửi nhầm giờ cỗ sáng/chiều, vui lòng chọn khung giờ ở cột bên trái (ví dụ <strong>10:30</strong> hoặc <strong>16:30</strong>) trước khi tạo link.
+          </p>
+          <button type="button" class="mini-btn mini-btn--primary" id="gen-focus-time">
+            Chọn giờ ngay ←
+          </button>
+        </div>
+      `;
+      document.getElementById("gen-focus-time")?.addEventListener("click", () => {
+        banquetTimeInput?.focus();
+      });
+      return;
+    }
+
+    if (copyAllBtn) copyAllBtn.disabled = false;
+
     resultListEl.innerHTML = guests
       .map((guest, idx) => {
-        const url = buildUrlForGuest(guest);
+        const url = buildUrlForGuest(guest, validTime);
         const safeUrl = escapeHtml(url);
         return `
           <div class="result-card" data-idx="${idx}">
@@ -167,7 +242,7 @@ function initGenerator() {
     resultListEl.querySelectorAll("[data-copy-url]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const guest = guests[Number(btn.dataset.copyUrl)];
-        await copyToClipboard(buildUrlForGuest(guest));
+        await copyToClipboard(buildUrlForGuest(guest, validTime));
         showToast(`Đã copy link mời cho ${guest}`);
       });
     });
@@ -175,18 +250,39 @@ function initGenerator() {
     resultListEl.querySelectorAll("[data-copy-zalo]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const guest = guests[Number(btn.dataset.copyZalo)];
-        const msg = buildZaloMessage(guest, buildUrlForGuest(guest));
+        const msg = buildZaloMessage(
+          guest,
+          buildUrlForGuest(guest, validTime),
+          validTime
+        );
         await copyToClipboard(msg);
         showToast(`Đã copy lời mời Zalo cho ${guest}`);
       });
     });
 
-    copyAllBtn.onclick = async () => {
-      const text = guests.map((g) => `${g}: ${buildUrlForGuest(g)}`).join("\n");
-      await copyToClipboard(text);
-      showToast(`Đã copy toàn bộ ${guests.length} đường link!`);
-    };
+    if (copyAllBtn) {
+      copyAllBtn.onclick = async () => {
+        const text = guests
+          .map((g) => `${g}: ${buildUrlForGuest(g, validTime)}`)
+          .join("\n");
+        await copyToClipboard(text);
+        showToast(`Đã copy toàn bộ ${guests.length} đường link!`);
+      };
+    }
   };
+
+  timePresetsEl?.addEventListener("click", (e) => {
+    const chip = e.target.closest(".time-chip");
+    if (!chip || !banquetTimeInput) return;
+    banquetTimeInput.value = chip.dataset.time || "";
+    renderResults();
+  });
+
+  banquetTimeInput?.addEventListener("input", renderResults);
+  banquetTimeClearBtn?.addEventListener("click", () => {
+    if (banquetTimeInput) banquetTimeInput.value = "";
+    renderResults();
+  });
 
   presetGrid.addEventListener("click", (e) => {
     const btn = e.target.closest(".preset-btn");

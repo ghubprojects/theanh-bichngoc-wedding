@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Công Cụ Tạo Link Mời Cá Nhân Hóa — Wedding Invitation</title>
   <meta name="robots" content="noindex, nofollow" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 114' fill='none' stroke='%23a61f24' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='100' height='114' rx='12' fill='%23f7f3eb' stroke='none'/%3E%3Crect x='6' y='7' width='88' height='100' rx='10' ry='10' stroke-width='2.8'/%3E%3Cline x1='31' y1='15.5' x2='31' y2='38' stroke-width='4.2'/%3E%3Cline x1='69' y1='15.5' x2='69' y2='38' stroke-width='4.2'/%3E%3Cline x1='14' y1='29.5' x2='86' y2='29.5' stroke-width='4.2'/%3E%3Cline x1='18' y1='38.5' x2='44' y2='38.5' stroke-width='4.2'/%3E%3Cline x1='56' y1='38.5' x2='82' y2='38.5' stroke-width='4.2'/%3E%3Cpath d='M18 60.5V48a3.5 3.5 0 0 1 3.5-3.5h19A3.5 3.5 0 0 1 44 48v10.5' stroke-width='4.2'/%3E%3Cline x1='31' y1='50.5' x2='31' y2='66.5' stroke-width='4.2'/%3E%3Cpath d='M56 58.5V48a3.5 3.5 0 0 1 3.5-3.5h19A3.5 3.5 0 0 1 82 48v12.5' stroke-width='4.2'/%3E%3Cline x1='69' y1='50.5' x2='69' y2='66.5' stroke-width='4.2'/%3E%3Cline x1='16' y1='67' x2='84' y2='67' stroke-width='4.2'/%3E%3Crect x='18' y='74' width='26' height='18.5' rx='4.2' ry='4.2' stroke-width='4.2'/%3E%3Crect x='56' y='74' width='26' height='18.5' rx='4.2' ry='4.2' stroke-width='4.2'/%3E%3C/svg%3E"
+  />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,14 +18,33 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/base.css" />
-  <link rel="stylesheet" href="css/generator.css" />
+  <link rel="stylesheet" href="css/tokens.css?v=p5" />
+  <link rel="stylesheet" href="css/base.css?v=p5" />
+  <link rel="stylesheet" href="css/generator.css?v=p5" />
 </head>
 <body class="gen-page surface-ivory">
   <header class="gen-header">
     <div class="container">
-      <a href="index.html" class="gen-header__back">← Quay lại xem thiệp chính</a>
+      <div class="gen-header__top">
+        <a href="index.html" class="gen-header__back">← Quay lại xem thiệp chính</a>
+        <span class="lacquer-seal lacquer-seal--sm" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 114" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="7" width="88" height="100" rx="10" ry="10" stroke-width="2.6"/>
+            <line x1="31" y1="15.5" x2="31" y2="38" stroke-width="4.0"/>
+            <line x1="69" y1="15.5" x2="69" y2="38" stroke-width="4.0"/>
+            <line x1="14" y1="29.5" x2="86" y2="29.5" stroke-width="4.0"/>
+            <line x1="18" y1="38.5" x2="44" y2="38.5" stroke-width="4.0"/>
+            <line x1="56" y1="38.5" x2="82" y2="38.5" stroke-width="4.0"/>
+            <path d="M 18 60.5 L 18 48 A 3.5 3.5 0 0 1 21.5 44.5 L 40.5 44.5 A 3.5 3.5 0 0 1 44 48 L 44 58.5" stroke-width="4.0"/>
+            <line x1="31" y1="50.5" x2="31" y2="66.5" stroke-width="4.0"/>
+            <path d="M 56 58.5 L 56 48 A 3.5 3.5 0 0 1 59.5 44.5 L 78.5 44.5 A 3.5 3.5 0 0 1 82 48 L 82 60.5" stroke-width="4.0"/>
+            <line x1="69" y1="50.5" x2="69" y2="66.5" stroke-width="4.0"/>
+            <line x1="16" y1="67" x2="84" y2="67" stroke-width="4.0"/>
+            <rect x="18" y="74" width="26" height="18.5" rx="4.2" ry="4.2" stroke-width="4.0"/>
+            <rect x="56" y="74" width="26" height="18.5" rx="4.2" ry="4.2" stroke-width="4.0"/>
+          </svg>
+        </span>
+      </div>
       <p class="gen-header__script">Private Tool</p>
       <h1 class="gen-header__title">Tạo Link Mời Cá Nhân Hóa</h1>
       <p class="gen-header__sub">
@@ -50,6 +74,29 @@
           <div class="form-group">
             <span class="form-label">Hoặc tick chọn chính xác từng buổi</span>
             <div class="event-checks" id="gen-event-checks"></div>
+          </div>
+
+          <div class="form-group gen-time-group" id="gen-banquet-time-group" hidden>
+            <label class="form-label" for="gen-banquet-time">
+              Giờ mời Tiệc Thân Mật (17/01/2027) <span class="gen-required-mark">* Bắt buộc</span>
+            </label>
+            <div class="time-presets" id="gen-time-presets" role="group" aria-label="Chọn nhanh giờ Tiệc Thân Mật">
+              <button type="button" class="time-chip" data-time="09:30">09:30</button>
+              <button type="button" class="time-chip" data-time="10:00">10:00</button>
+              <button type="button" class="time-chip" data-time="10:30">10:30</button>
+              <button type="button" class="time-chip" data-time="11:00">11:00</button>
+              <button type="button" class="time-chip" data-time="16:00">16:00</button>
+              <button type="button" class="time-chip" data-time="16:30">16:30</button>
+              <button type="button" class="time-chip" data-time="17:00">17:00</button>
+              <button type="button" class="time-chip" data-time="17:30">17:30</button>
+            </div>
+            <div class="gen-time-input-row">
+              <input class="form-input" type="time" id="gen-banquet-time" value="" />
+              <button type="button" class="mini-btn" id="gen-banquet-time-clear">Xoá giờ</button>
+            </div>
+            <span class="form-helper">
+              Giờ Tiệc Thân Mật mặc định để trống trên thiệp gốc. Vui lòng chọn giờ ăn cỗ (sáng/chiều) để gắn vào tham số <code>?time=</code> khi gửi link.
+            </span>
           </div>
 
           <div class="form-group">
@@ -117,6 +164,6 @@ Bạn Hoàng Nam</textarea>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="js/generator.js"></script>
+  <script type="module" src="js/generator.js?v=p5"></script>
 </body>
 </html>

@@ -12,6 +12,14 @@ body.gen-page {
   border-bottom: 1px solid var(--border-soft);
 }
 
+.gen-header__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
 .gen-header__back {
   display: inline-flex;
   align-items: center;
@@ -23,7 +31,7 @@ body.gen-page {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--rose-600);
-  margin-bottom: 1rem;
+  margin-bottom: 0;
   box-shadow: var(--shadow-xs);
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
@@ -304,4 +312,85 @@ body.gen-page {
 .mini-btn--primary:hover {
   background: var(--rose-700);
   color: #ffffff;
+}
+
+.mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.gen-time-group {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(166, 31, 36, 0.03);
+  border: 1px solid var(--hairline-vermilion, rgba(166, 31, 36, 0.26));
+}
+
+.gen-required-mark {
+  color: var(--vermilion, #a61f24);
+  font-weight: 600;
+}
+
+.time-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.time-chip {
+  padding: 0.36rem 0.68rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-med);
+  background: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-700);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.time-chip:hover {
+  border-color: var(--vermilion, #a61f24);
+  color: var(--vermilion, #a61f24);
+}
+
+.time-chip.is-active {
+  background: var(--vermilion, #a61f24);
+  border-color: var(--vermilion, #a61f24);
+  color: #ffffff;
+}
+
+.gen-time-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gen-time-input-row .form-input {
+  max-width: 170px;
+}
+
+.gen-time-blocked {
+  padding: 1.5rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--vermilion, #a61f24);
+  background: rgba(166, 31, 36, 0.04);
+  color: var(--ink-900);
+}
+
+.gen-time-blocked__title {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--vermilion-deep, #7d1419);
+}
+
+.gen-time-blocked__desc {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
+  color: var(--ink-700);
+  line-height: 1.55;
 }

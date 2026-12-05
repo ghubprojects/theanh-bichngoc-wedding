@@ -62,10 +62,8 @@
 }
 
 .top-nav__brand .lacquer-seal--sm {
-  font-family: var(--font-display);
-  font-size: 0.5rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  width: 26px;
+  height: 30px;
 }
 
 .top-nav__names {
@@ -1420,9 +1418,15 @@ body.premiere-ready .hero-anim--5 { animation-delay: 0.28s; }
   color: var(--ink-900);
 }
 
+.mcal-day--banquet {
+  background: transparent;
+  border-color: var(--hairline-vermilion);
+  color: var(--vermilion);
+}
+
 .mcal-day--event:hover {
   transform: scale(1.06);
-  background: rgba(150, 26, 39, 0.08);
+  background: rgba(166, 31, 36, 0.08);
 }
 
 .mcal-day__num {
@@ -1486,7 +1490,8 @@ body.premiere-ready .hero-anim--5 { animation-delay: 0.28s; }
   background: var(--gold-leaf);
 }
 
-.mcal-legend__item--engagement .mcal-legend__dot {
+.mcal-legend__item--engagement .mcal-legend__dot,
+.mcal-legend__item--banquet .mcal-legend__dot {
   background: var(--vermilion);
 }
 
@@ -1682,6 +1687,10 @@ body.premiere-ready .hero-anim--5 { animation-delay: 0.28s; }
   font-weight: 500;
   letter-spacing: 0.12em;
   flex-shrink: 0;
+}
+
+.event-card__time:empty {
+  display: none;
 }
 
 .event-card__tags {
@@ -2226,179 +2235,6 @@ body.premiere-ready .hero-anim--5 { animation-delay: 0.28s; }
 
   .cinema-interlude__cue {
     display: none;
-  }
-}
-
-/* Polaroid Album Studio Chapter Tabs */
-.gallery-toolbar {
-  max-width: 960px;
-  margin: 0 auto 1.15rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.7rem;
-}
-
-.gallery-tabs-wrap {
-  display: flex;
-  justify-content: center;
-  max-width: 100%;
-}
-
-.gallery-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 5px;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--border-med);
-  box-shadow: var(--shadow-xs);
-}
-
-.gallery-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.38rem;
-  padding: 0.5rem 0.95rem;
-  border-radius: 2px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--ink-500);
-  white-space: nowrap;
-  transition: all 0.24s var(--ease-out);
-}
-
-@media (max-width: 479px) {
-  .gallery-tabs {
-    padding: 4px;
-    gap: 0.2rem;
-  }
-
-  .gallery-tab {
-    padding: 0.42rem 0.54rem;
-    font-size: 0.73rem;
-    gap: 0.24rem;
-  }
-}
-
-.gallery-tab:hover {
-  color: var(--ink-900);
-}
-
-.gallery-tab.is-active {
-  background: var(--rose-600);
-  color: #ffffff;
-  box-shadow: var(--shadow-rose);
-}
-
-.gallery-tab__count {
-  font-size: 0.7rem;
-  padding: 0.08rem 0.38rem;
-  border-radius: 2px;
-  background: rgba(30, 24, 27, 0.07);
-  color: inherit;
-}
-
-.gallery-tab.is-active .gallery-tab__count {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-@media (min-width: 780px) {
-  .gallery-toolbar {
-    margin-bottom: 1.45rem;
-  }
-
-  .gallery-tabs-wrap {
-    justify-content: center;
-  }
-}
-
-.gallery-chapter-desc {
-  text-align: center;
-  font-size: 0.94rem;
-  color: var(--ink-500);
-  margin: 0 0 1.45rem;
-}
-
-.gallery-chapter-desc[hidden] {
-  display: none !important;
-}
-
-/* Darkroom Filmstrip (Mobile horizontal shelf) / Contact Sheet Grid (Desktop 3x3) */
-.gallery-filmstrip {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  padding: 4px 2px 6px;
-  scrollbar-width: none;
-}
-
-.gallery-filmstrip::-webkit-scrollbar {
-  display: none;
-}
-
-.filmstrip-thumb {
-  position: relative;
-  flex: 0 0 54px;
-  aspect-ratio: 3 / 4;
-  padding: 0;
-  border-radius: 3px;
-  overflow: hidden;
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
-  background: #241017;
-  opacity: 0.62;
-  scroll-snap-align: center;
-  transition:
-    opacity 0.22s ease,
-    border-color 0.22s ease,
-    transform 0.22s var(--ease-out),
-    box-shadow 0.22s ease;
-}
-
-.filmstrip-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 18%;
-  display: block;
-  pointer-events: none;
-}
-
-.filmstrip-thumb:hover,
-.filmstrip-thumb:focus-visible {
-  opacity: 0.94;
-  border-color: rgba(231, 204, 166, 0.6);
-  transform: translateY(-2px);
-}
-
-.filmstrip-thumb.is-active {
-  opacity: 1;
-  border-color: var(--champagne-300);
-  box-shadow:
-    0 0 0 2px rgba(231, 204, 166, 0.26),
-    0 8px 18px -6px rgba(0, 0, 0, 0.55);
-  transform: translateY(-2px);
-}
-
-@media (min-width: 780px) {
-  .gallery-filmstrip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.55rem;
-    max-width: 342px;
-    overflow: visible;
-    padding: 0;
-  }
-
-  .filmstrip-thumb {
-    width: 100%;
-    flex: none;
-    aspect-ratio: 1 / 1;
   }
 }
 
@@ -3017,9 +2853,8 @@ body.premiere-ready .hero-anim--5 { animation-delay: 0.28s; }
 }
 
 .pass-ticket__seal {
-  font-family: var(--font-display);
-  font-size: 0.5rem;
-  font-weight: 600;
+  width: 28px;
+  height: 32px;
 }
 
 /* Gift Modal (Archival Paper Surface, zero pink tint) */

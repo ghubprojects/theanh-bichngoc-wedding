@@ -1,13 +1,13 @@
-import { WEDDING_CONFIG } from "../config/wedding.js";
-import { getEventDateParts } from "./calendar.js?v=p4";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=p5";
+import { getEventDateParts } from "./calendar.js?v=p5";
 import {
   copyToClipboard,
   escapeHtml,
   launchLacquerSealEffect,
   showToast,
   stripVietnameseAccents,
-} from "./effects.js?v=p4";
-import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=p4";
+} from "./effects.js?v=p5";
+import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=p5";
 
 /**
  * RSVP kín (chống gửi trùng bằng submissionKey + nhớ phản hồi đã gửi)
@@ -67,12 +67,15 @@ function initRsvpForm(guestContext) {
       const parts = getEventDateParts(ev);
       const dayStr = String(parts.day).padStart(2, "0");
       const monthStr = String(parts.month).padStart(2, "0");
+      const metaText = ev.timeDisplay
+        ? `${ev.timeDisplay} · ${dayStr}/${monthStr}`
+        : `${dayStr}/${monthStr}`;
       return `
       <label class="rsvp-event-check">
         <input type="checkbox" name="events" value="${escapeHtml(ev.id)}" checked />
         <span class="rsvp-event-check__body">
           <span class="rsvp-event-check__title">${escapeHtml(ev.shortTitle)}</span>
-          <span class="rsvp-event-check__meta">${escapeHtml(ev.timeDisplay)} · ${dayStr}/${monthStr}</span>
+          <span class="rsvp-event-check__meta">${escapeHtml(metaText)}</span>
         </span>
       </label>
     `;
@@ -84,9 +87,12 @@ function initRsvpForm(guestContext) {
     if (eventsWrap) eventsWrap.hidden = true;
     if (singleEventEl) {
       singleEventEl.hidden = false;
+      const singleMeta = onlyEv.timeDisplay
+        ? `${onlyEv.timeDisplay} · ${onlyEv.dateSolar}`
+        : onlyEv.dateSolar;
       singleEventEl.innerHTML = `Buổi tham dự: <strong>${escapeHtml(
         onlyEv.shortTitle
-      )}</strong> (${escapeHtml(onlyEv.timeDisplay)} · ${escapeHtml(onlyEv.dateSolar)})`;
+      )}</strong> (${escapeHtml(singleMeta)})`;
     }
   } else {
     if (eventsWrap) eventsWrap.hidden = false;
@@ -130,7 +136,7 @@ function initRsvpForm(guestContext) {
       }
     }
 
-    renderWeddingPass(targetPassWrap, state);
+    renderWeddingPass(targetPassWrap, state, guestContext.invitedEvents);
     if (targetDownloadBtn) {
       if (state.attendance === "yes") {
         targetDownloadBtn.hidden = false;
@@ -148,7 +154,7 @@ function initRsvpForm(guestContext) {
 
   downloadPassBtn?.addEventListener("click", () => {
     if (lastRenderedState) {
-      downloadWeddingPassPng(lastRenderedState);
+      downloadWeddingPassPng(lastRenderedState, guestContext.invitedEvents);
     }
   });
 
@@ -204,7 +210,11 @@ function initRsvpForm(guestContext) {
 
     const selectedEventNames = guestContext.invitedEvents
       .filter((ev) => selectedEventIds.includes(ev.id))
-      .map((ev) => ev.shortTitle);
+      .map((ev) =>
+        ev.requiresUrlTime && ev.timeDisplay
+          ? `${ev.shortTitle} (${ev.timeDisplay})`
+          : ev.shortTitle
+      );
 
     const submissionKey = getOrCreateSubmissionKey(storageKey);
 
@@ -216,6 +226,7 @@ function initRsvpForm(guestContext) {
         ? guestContext.guestName
         : "(Mở link chung)",
       preset: guestContext.presetKey,
+      banquetTime: guestContext.banquetTime || "",
       attending: attendance === "yes" ? "Có tham dự" : "Không thể tham dự",
       guestCount: attendance === "yes" ? guestCount : 0,
       events: attendance === "yes" ? selectedEventNames.join(", ") : "",
@@ -259,6 +270,7 @@ function initRsvpForm(guestContext) {
         guestCount,
         selectedEventIds,
         selectedEventNames,
+        banquetTime: guestContext.banquetTime || "",
       };
       try {
         localStorage.setItem(storageKey, JSON.stringify(localState));

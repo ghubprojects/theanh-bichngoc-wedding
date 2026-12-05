@@ -1,12 +1,12 @@
-import { WEDDING_CONFIG } from "../config/wedding.js";
-import { escapeHtml } from "./effects.js?v=p4";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=p5";
+import { escapeHtml } from "./effects.js?v=p5";
 
 /**
- * Tách chính xác năm/tháng/ngày từ chuỗi ISO (tránh lệ thuộc duy nhất calendar.month
- * khi đám cưới có buổi lễ vắt qua 2 tháng khác nhau).
+ * Tách chính xác năm/tháng/ngày từ chuỗi ISO hoặc dateIso (hỗ trợ sự kiện chưa gán giờ).
  */
 export function getEventDateParts(ev) {
-  const match = String(ev?.isoStart || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const source = String(ev?.isoStart || ev?.dateIso || "");
+  const match = source.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (match) {
     return {
       year: Number(match[1]),
@@ -21,9 +21,15 @@ export function getEventDateParts(ev) {
   };
 }
 
+function getEventSortKey(ev) {
+  if (ev?.isoStart) return String(ev.isoStart);
+  if (ev?.dateIso) return `${ev.dateIso}T00:00:00+07:00`;
+  return String(ev?.dayOfMonth || "").padStart(2, "0");
+}
+
 /**
  * Hiển thị lịch tháng dạng lưới T2–CN trực quan, đánh dấu các ngày hỷ sự của khách mời
- * và render dải chú thích gọn bên dưới để chạm nhảy thẳng tới từng thẻ địa điểm.
+ * và render dải chú thích gọn bên dưới để chạm nhảy thẳng tới từng dòng lịch trình.
  */
 export function renderMonthlyCalendar(
   containerEl,
@@ -70,16 +76,20 @@ export function renderMonthlyCalendar(
     }
 
     const hasCeremony = dayEvents.some((e) => e.kind === "ceremony");
+    const hasBanquet = dayEvents.some((e) => e.kind === "banquet");
     const hasParty = dayEvents.some((e) => e.kind === "party");
     const isPrimary = hasCeremony || (defaultDay && d === defaultDay);
     const tone = hasCeremony
       ? "ceremony"
+      : hasBanquet
+      ? "banquet"
       : hasParty
       ? "party"
       : "engagement";
 
     const primaryDayEv =
       (isPrimary && dayEvents.find((e) => e.kind === "ceremony")) ||
+      dayEvents.find((e) => e.kind === "banquet") ||
       dayEvents[0];
     const titles = dayEvents.map((e) => e.shortTitle).join(" & ");
 
@@ -103,13 +113,16 @@ export function renderMonthlyCalendar(
 
   if (legendEl) {
     const sortedEvents = [...events].sort((a, b) =>
-      String(a.isoStart || "").localeCompare(String(b.isoStart || ""))
+      getEventSortKey(a).localeCompare(getEventSortKey(b))
     );
     legendEl.innerHTML = sortedEvents
       .map((ev) => {
         const parts = getEventDateParts(ev);
         const dayStr = String(parts.day).padStart(2, "0");
         const monthStr = String(parts.month).padStart(2, "0");
+        const dateTimeStr = ev.timeDisplay
+          ? `${dayStr}/${monthStr} · ${ev.timeDisplay}`
+          : `${dayStr}/${monthStr}`;
         return `
           <button
             type="button"
@@ -117,9 +130,7 @@ export function renderMonthlyCalendar(
             data-jump-event="${escapeHtml(ev.id)}"
           >
             <span class="mcal-legend__dot" aria-hidden="true"></span>
-            <span class="mcal-legend__date">${dayStr}/${monthStr} · ${escapeHtml(
-          ev.timeDisplay
-        )}</span>
+            <span class="mcal-legend__date">${escapeHtml(dateTimeStr)}</span>
             <span class="mcal-legend__title">${escapeHtml(ev.shortTitle)}</span>
             <span class="mcal-legend__arrow" aria-hidden="true">↴</span>
           </button>
@@ -156,7 +167,10 @@ export function initCountdown(targetIso, targetTitle) {
     labelEl.textContent = `Đếm ngược tới ${targetTitle}`;
   }
 
-  const targetMs = new Date(targetIso).getTime();
+  const parsedMs = new Date(targetIso).getTime();
+  const targetMs = Number.isFinite(parsedMs)
+    ? parsedMs
+    : new Date("2027-01-19T10:00:00+07:00").getTime();
   let timerId = null;
 
   const tick = () => {
@@ -200,13 +214,25 @@ function toUtcCompact(iso) {
 }
 
 /**
- * Tạo link Google Calendar trực tiếp — hoạt động mượt 100% trong Zalo iOS & Android.
+ * Tạo link Google Calendar trực tiếp — hỗ trợ cả sự kiện có giờ và sự kiện cả ngày khi chưa gán giờ.
  */
 export function buildGoogleCalendarUrl(ev) {
   const title = `${ev.title} — ${WEDDING_CONFIG.couple.groom.shortName} & ${WEDDING_CONFIG.couple.bride.shortName}`;
   const location = `${ev.venueName}, ${ev.address}`;
-  const details = `${ev.title} (${ev.timeDisplay} · ${ev.weekday}, ${ev.dateSolar}) — ${ev.venueName}`;
-  const dates = `${toUtcCompact(ev.isoStart)}/${toUtcCompact(ev.isoEnd)}`;
+  const timePart = ev.timeDisplay ? `${ev.timeDisplay} · ` : "";
+  const details = `${ev.title} (${timePart}${ev.weekday}, ${ev.dateSolar}) — ${ev.venueName}`;
+
+  let dates = "";
+  if (ev.isoStart && ev.isoEnd) {
+    dates = `${toUtcCompact(ev.isoStart)}/${toUtcCompact(ev.isoEnd)}`;
+  } else {
+    const parts = getEventDateParts(ev);
+    const pad = (n) => String(n).padStart(2, "0");
+    const startDay = `${parts.year}${pad(parts.month)}${pad(parts.day)}`;
+    const next = new Date(parts.year, parts.month - 1, parts.day + 1);
+    const endDay = `${next.getFullYear()}${pad(next.getMonth() + 1)}${pad(next.getDate())}`;
+    dates = `${startDay}/${endDay}`;
+  }
 
   const params = new URLSearchParams({
     action: "TEMPLATE",

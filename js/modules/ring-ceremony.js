@@ -1,4 +1,4 @@
-import { onUnifiedScroll } from "./effects.js?v=p4";
+import { onUnifiedScroll } from "./effects.js?v=p5";
 
 /**
  * Lacquer Cinema Triptych Interlude (Phương án A — 100% ảnh thật):

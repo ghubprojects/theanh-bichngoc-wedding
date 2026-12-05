@@ -1,4 +1,4 @@
-import { onUnifiedScroll } from "./effects.js?v=p4";
+import { onUnifiedScroll } from "./effects.js?v=p5";
 
 /**
  * Editorial GPU Scroll Choreography (no opacity washout / card-lift):

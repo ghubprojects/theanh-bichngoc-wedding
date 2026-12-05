@@ -11,9 +11,9 @@
   --bg-paper-warm: #f1e9de;
   --bg-card: #fcfaf6;
 
-  /* Vermilion Lacquer & Muted Gold Leaf */
-  --vermilion-deep: #7a111d;
-  --vermilion: #961a27;
+  /* Vermilion Lacquer (aligned with offline print #A61F24) & Muted Gold Leaf */
+  --vermilion-deep: #7d1419;
+  --vermilion: #a61f24;
   --gold-leaf: #c59f67;
   --gold-mist: #dfc59b;
 
@@ -24,7 +24,7 @@
   --ink-400: #918589;
   --hairline-light: rgba(25, 18, 20, 0.14);
   --hairline-dark: rgba(223, 197, 155, 0.22);
-  --hairline-vermilion: rgba(150, 26, 39, 0.32);
+  --hairline-vermilion: rgba(166, 31, 36, 0.34);
 
   /* Backwards-compatible aliases (keeps generator.css & existing selectors unified) */
   --bg-ivory: var(--bg-paper);

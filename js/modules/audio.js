@@ -1,4 +1,4 @@
-import { WEDDING_CONFIG } from "../config/wedding.js";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=p5";
 
 /**
  * Bộ phát nhạc nền cưới 2 chế độ:

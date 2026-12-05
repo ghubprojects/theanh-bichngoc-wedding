@@ -1,23 +1,29 @@
-import { WEDDING_CONFIG } from "../config/wedding.js";
-import { getEventDateParts } from "./calendar.js?v=p4";
-import { escapeHtml, showToast, stripVietnameseAccents } from "./effects.js?v=p4";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=p5";
+import { getEventDateParts } from "./calendar.js?v=p5";
+import { escapeHtml, showToast, stripVietnameseAccents } from "./effects.js?v=p5";
 
 const PASS_AVATAR_SRC = "assets/images/gallery/do-co-dien/09-thumb.webp";
 
-function resolveConfirmedEvents(selectedEventIds) {
+function resolveConfirmedEvents(selectedEventIds, invitedEvents = null) {
+  const sourceEvents =
+    Array.isArray(invitedEvents) && invitedEvents.length > 0
+      ? invitedEvents
+      : WEDDING_CONFIG.events;
   const idSet = new Set(Array.isArray(selectedEventIds) ? selectedEventIds : []);
-  const matched = WEDDING_CONFIG.events.filter((ev) => idSet.has(ev.id));
+  const matched = sourceEvents.filter((ev) => idSet.has(ev.id));
   const list =
     matched.length > 0
       ? matched
-      : [WEDDING_CONFIG.events[WEDDING_CONFIG.events.length - 1]];
+      : [sourceEvents[sourceEvents.length - 1]];
   return [...list].sort((a, b) =>
-    String(a.isoStart || "").localeCompare(String(b.isoStart || ""))
+    String(a.isoStart || a.dateIso || "").localeCompare(
+      String(b.isoStart || b.dateIso || "")
+    )
   );
 }
 
-function formatPassDateRange(selectedEventIds) {
-  const events = resolveConfirmedEvents(selectedEventIds);
+function formatPassDateRange(selectedEventIds, invitedEvents = null) {
+  const events = resolveConfirmedEvents(selectedEventIds, invitedEvents);
   const pad = (n) => String(n).padStart(2, "0");
 
   const seen = new Set();
@@ -54,8 +60,8 @@ function formatPassDateRange(selectedEventIds) {
   }`;
 }
 
-function computeSerialCode(guestName, selectedEventIds) {
-  const events = resolveConfirmedEvents(selectedEventIds);
+function computeSerialCode(guestName, selectedEventIds, invitedEvents = null) {
+  const events = resolveConfirmedEvents(selectedEventIds, invitedEvents);
   const primary =
     events.find((ev) => ev.kind === "ceremony") || events[events.length - 1];
   const parts = primary ? getEventDateParts(primary) : { day: 19, month: 1 };
@@ -72,7 +78,7 @@ function computeSerialCode(guestName, selectedEventIds) {
   return `#AN-${ddmm}-${suffix}`;
 }
 
-export function renderWeddingPass(containerEl, state) {
+export function renderWeddingPass(containerEl, state, invitedEvents = null) {
   if (!containerEl) return;
 
   if (!state || state.attendance !== "yes") {
@@ -81,8 +87,12 @@ export function renderWeddingPass(containerEl, state) {
     return;
   }
 
-  const serial = computeSerialCode(state.guestName, state.selectedEventIds);
-  const dateText = formatPassDateRange(state.selectedEventIds);
+  const serial = computeSerialCode(
+    state.guestName,
+    state.selectedEventIds,
+    invitedEvents
+  );
+  const dateText = formatPassDateRange(state.selectedEventIds, invitedEvents);
   const groom = WEDDING_CONFIG.couple.groom.shortName;
   const bride = WEDDING_CONFIG.couple.bride.shortName;
 
@@ -132,7 +142,21 @@ export function renderWeddingPass(containerEl, state) {
       <div class="pass-ticket__foot">
         <span class="pass-ticket__date">${escapeHtml(dateText)}</span>
         <div class="lacquer-seal lacquer-seal--sm pass-ticket__seal" aria-hidden="true">
-          <span>${escapeHtml(WEDDING_CONFIG.couple.monogram)}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 114" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="6" y="7" width="88" height="100" rx="10" ry="10" stroke-width="2.6"/>
+            <line x1="31" y1="15.5" x2="31" y2="38" stroke-width="4.0"/>
+            <line x1="69" y1="15.5" x2="69" y2="38" stroke-width="4.0"/>
+            <line x1="14" y1="29.5" x2="86" y2="29.5" stroke-width="4.0"/>
+            <line x1="18" y1="38.5" x2="44" y2="38.5" stroke-width="4.0"/>
+            <line x1="56" y1="38.5" x2="82" y2="38.5" stroke-width="4.0"/>
+            <path d="M 18 60.5 L 18 48 A 3.5 3.5 0 0 1 21.5 44.5 L 40.5 44.5 A 3.5 3.5 0 0 1 44 48 L 44 58.5" stroke-width="4.0"/>
+            <line x1="31" y1="50.5" x2="31" y2="66.5" stroke-width="4.0"/>
+            <path d="M 56 58.5 L 56 48 A 3.5 3.5 0 0 1 59.5 44.5 L 78.5 44.5 A 3.5 3.5 0 0 1 82 48 L 82 60.5" stroke-width="4.0"/>
+            <line x1="69" y1="50.5" x2="69" y2="66.5" stroke-width="4.0"/>
+            <line x1="16" y1="67" x2="84" y2="67" stroke-width="4.0"/>
+            <rect x="18" y="74" width="26" height="18.5" rx="4.2" ry="4.2" stroke-width="4.0"/>
+            <rect x="56" y="74" width="26" height="18.5" rx="4.2" ry="4.2" stroke-width="4.0"/>
+          </svg>
         </div>
       </div>
     </div>
@@ -163,6 +187,64 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.lineTo(x, y + r);
   ctx.quadraticCurveTo(x, y, x + r, y);
   ctx.closePath();
+}
+
+function drawSongHySeal(ctx, x, y, w, h, color) {
+  const sx = w / 100;
+  const sy = h / 114;
+  const s = (sx + sy) / 2;
+  const px = (vx) => x + vx * sx;
+  const py = (vy) => y + vy * sy;
+  const line = (x1, y1, x2, y2) => {
+    ctx.beginPath();
+    ctx.moveTo(px(x1), py(y1));
+    ctx.lineTo(px(x2), py(y2));
+    ctx.stroke();
+  };
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.lineWidth = 2.6 * s;
+  drawRoundedRect(ctx, px(6), py(7), 88 * sx, 100 * sy, 10 * s);
+  ctx.stroke();
+
+  ctx.lineWidth = 4.0 * s;
+  line(31, 15.5, 31, 38);
+  line(69, 15.5, 69, 38);
+  line(14, 29.5, 86, 29.5);
+  line(18, 38.5, 44, 38.5);
+  line(56, 38.5, 82, 38.5);
+
+  ctx.beginPath();
+  ctx.moveTo(px(18), py(60.5));
+  ctx.lineTo(px(18), py(48));
+  ctx.quadraticCurveTo(px(18), py(44.5), px(21.5), py(44.5));
+  ctx.lineTo(px(40.5), py(44.5));
+  ctx.quadraticCurveTo(px(44), py(44.5), px(44), py(48));
+  ctx.lineTo(px(44), py(58.5));
+  ctx.stroke();
+  line(31, 50.5, 31, 66.5);
+
+  ctx.beginPath();
+  ctx.moveTo(px(56), py(58.5));
+  ctx.lineTo(px(56), py(48));
+  ctx.quadraticCurveTo(px(56), py(44.5), px(59.5), py(44.5));
+  ctx.lineTo(px(78.5), py(44.5));
+  ctx.quadraticCurveTo(px(82), py(44.5), px(82), py(48));
+  ctx.lineTo(px(82), py(60.5));
+  ctx.stroke();
+  line(69, 50.5, 69, 66.5);
+
+  line(16, 67, 84, 67);
+  drawRoundedRect(ctx, px(18), py(74), 26 * sx, 18.5 * sy, 4.2 * s);
+  ctx.stroke();
+  drawRoundedRect(ctx, px(56), py(74), 26 * sx, 18.5 * sy, 4.2 * s);
+  ctx.stroke();
+
+  ctx.restore();
 }
 
 function wrapTextLines(ctx, text, maxWidth) {
@@ -221,7 +303,7 @@ function showPassImageModal(dataUrl) {
   closeBtn?.focus();
 }
 
-export async function downloadWeddingPassPng(state) {
+export async function downloadWeddingPassPng(state, invitedEvents = null) {
   if (!state || state.attendance !== "yes") return;
 
   try {
@@ -267,8 +349,12 @@ export async function downloadWeddingPassPng(state) {
   ctx.stroke();
 
   // 3. Header Band
-  const serial = computeSerialCode(state.guestName, state.selectedEventIds);
-  const dateText = formatPassDateRange(state.selectedEventIds);
+  const serial = computeSerialCode(
+    state.guestName,
+    state.selectedEventIds,
+    invitedEvents
+  );
+  const dateText = formatPassDateRange(state.selectedEventIds, invitedEvents);
   ctx.fillStyle = "#dfc59b";
   ctx.font = '500 22px "Be Vietnam Pro", sans-serif';
   ctx.textAlign = "left";
@@ -383,21 +469,12 @@ export async function downloadWeddingPassPng(state) {
   ctx.font = '400 22px "Be Vietnam Pro", sans-serif';
   ctx.fillText("Rất hân hạnh được đón tiếp bạn trong ngày vui!", 104, 1406);
 
-  // Minimal Square Vermilion Lacquer Seal in bottom-right
-  const sealSize = 84;
-  const sealX = W - 104 - sealSize;
-  const sealY = 1332;
-  ctx.fillStyle = "#961a27";
-  drawRoundedRect(ctx, sealX, sealY, sealSize, sealSize, 3);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(249, 245, 238, 0.45)";
-  ctx.lineWidth = 2;
-  drawRoundedRect(ctx, sealX + 7, sealY + 7, sealSize - 14, sealSize - 14, 2);
-  ctx.stroke();
-  ctx.fillStyle = "#f9f5ee";
-  ctx.textAlign = "center";
-  ctx.font = '600 22px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText(WEDDING_CONFIG.couple.monogram, sealX + sealSize / 2, sealY + 50);
+  // Song Hỷ Lacquer Seal in bottom-right
+  const sealW = 84;
+  const sealH = 96;
+  const sealX = W - 104 - sealW;
+  const sealY = 1326;
+  drawSongHySeal(ctx, sealX, sealY, sealW, sealH, "#d63a40");
 
   // 10. Export PNG (safe In-App Browser overlay + standard download)
   const isInAppBrowser =
