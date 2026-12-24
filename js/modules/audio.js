@@ -1,4 +1,4 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=p5";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v14";
 
 /**
  * Bộ phát nhạc nền cưới 2 chế độ:
@@ -58,6 +58,7 @@ export function createMusicController(buttonEl) {
   function updateButtonUI() {
     if (!buttonEl) return;
     buttonEl.classList.toggle("is-playing", isPlaying);
+    buttonEl.setAttribute("aria-pressed", String(isPlaying));
     document.body.classList.toggle("is-music-playing", isPlaying);
 
     const label = isPlaying
@@ -65,13 +66,6 @@ export function createMusicController(buttonEl) {
       : WEDDING_CONFIG.music.trackLabel || "Bật nhạc";
     buttonEl.setAttribute("aria-label", label);
     buttonEl.title = label;
-
-    const pillLabel = document.getElementById("music-pill-label");
-    if (pillLabel) {
-      pillLabel.textContent = isPlaying
-        ? "Đang phát"
-        : WEDDING_CONFIG.music.trackLabel || "Bật nhạc";
-    }
   }
 
   function playPluck(freq, time, duration, gainVal) {

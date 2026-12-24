@@ -1,236 +1,485 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=p5";
-import { GALLERY_MANIFEST } from "../config/gallery-manifest.js?v=p5";
-import { escapeHtml, observePhotoReveals } from "./effects.js?v=p5";
-import { refreshScrollDriven } from "./scroll-driven.js?v=p5";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v14";
+import { GALLERY_MANIFEST } from "../config/gallery-manifest.js?v=v14";
+
+const CHAPTER_ORDER = ["viet-phuc", "do-co-dien", "tinh-khoi"];
+const AUTOPLAY_INTERVAL_MS = 3800;
+const AUTOPLAY_RESUME_DELAY_MS = 4800;
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+function wrapDelta(diff, total) {
+  let d = diff % total;
+  if (d > total / 2) d -= total;
+  if (d <= -total / 2) d += total;
+  return d;
+}
+
+function buildSequentialPhotos() {
+  const list = [];
+  for (const chId of CHAPTER_ORDER) {
+    const items = GALLERY_MANIFEST[chId] || [];
+    for (const item of items) {
+      list.push({ ...item, chapterId: chId });
+    }
+  }
+  return list;
+}
+
+function computePose(rel) {
+  const abs = Math.abs(rel);
+  const sign = rel < 0 ? -1 : 1;
+
+  // Keep all visible slides at strictly positive Z (>= 10px) so 3D hit-testing works in preserve-3d
+  if (abs <= 1) {
+    return {
+      x: rel * 48,
+      z: 220 - abs * 110,
+      rotY: -rel * 32,
+      scale: 0.8 - abs * 0.05,
+      opacity: 1 - abs * 0.08,
+      bright: 1 - abs * 0.05,
+    };
+  }
+  if (abs <= 2) {
+    const t = abs - 1;
+    return {
+      x: sign * (48 + t * 30),
+      z: 110 - t * 100,
+      rotY: -sign * (32 + t * 14),
+      scale: 0.75 - t * 0.07,
+      opacity: 0.92 - t * 0.36,
+      bright: 0.95 - t * 0.06,
+    };
+  }
+  return {
+    x: sign * 98,
+    z: -120,
+    rotY: -sign * 52,
+    scale: 0.54,
+    opacity: 0,
+    bright: 0.88,
+  };
+}
 
 /**
- * Asymmetric Editorial Exhibition Gallery:
- * - Desktop (>= 900px): 12-column museum grid with alternating feature & offset prints
- * - Mobile (< 900px): smooth 60fps natural vertical editorial flow
- * - Full-screen Lightbox with keyboard arrows, touch swipe, and neighbor preloading.
+ * Album Ảnh 3D Coverflow nối tiếp toàn bộ ảnh (lặp vòng tròn):
+ * - Mở đầu ở tấm 03 (Việt Phục) để hai cánh trái/phải đồng nhất sắc son ngay khi xem.
+ * - Vuốt trái/phải hoặc chạm trực tiếp tấm ảnh kế bên để chuyển, chạm ảnh giữa để phóng to.
+ * - Tự động lướt nhẹ mỗi 3.8s khi khách đang dừng mắt tại #album-anh.
  */
-
-const EXHIBIT_SLOTS = [
-  "exhibit-item--hero",
-  "exhibit-item--offset",
-  "exhibit-item--tall",
-  "exhibit-item--wide",
-  "exhibit-item--compact",
-  "exhibit-item--feature",
-];
-
 export function initGallery() {
-  const tabsEl = document.getElementById("gallery-tabs");
-  const descEl = document.getElementById("gallery-chapter-desc");
-  const exhibitionEl = document.getElementById("gallery-exhibition");
+  const section = document.getElementById("album-anh");
+  const stage = document.getElementById("album-coverflow");
+  const progressEl = document.getElementById("album-progress-bar");
 
   const lightbox = document.getElementById("lightbox");
   const lbImg = document.getElementById("lightbox-img");
-  const lbCaption = document.getElementById("lightbox-caption");
-  const lbCounter = document.getElementById("lightbox-counter");
   const lbClose = document.getElementById("lightbox-close");
   const lbPrev = document.getElementById("lightbox-prev");
   const lbNext = document.getElementById("lightbox-next");
 
-  if (!tabsEl || !exhibitionEl) return;
+  const photos = buildSequentialPhotos();
+  const total = photos.length;
+  if (!stage || total === 0) return;
 
-  const chapters = WEDDING_CONFIG.galleryChapters || [];
-  let activeChapterId = chapters[0]?.id || "do-co-dien";
-  let activePhotos = [];
-  let currentIndex = 0;
+  const coupleAlt = `Ảnh cưới ${WEDDING_CONFIG.couple.groom.shortName} và ${WEDDING_CONFIG.couple.bride.shortName}`;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  stage.innerHTML = photos
+    .map(
+      (_, idx) => `
+      <button
+        type="button"
+        class="coverflow-slide"
+        data-index="${idx}"
+        aria-label="Ảnh cưới"
+      >
+        <img alt="${coupleAlt}" decoding="async" draggable="false" />
+        <img class="coverflow-slide__corner coverflow-slide__corner--tl" data-paper-tone="" src="assets/template/goc-khung-trai.webp?v=v14" alt="" aria-hidden="true" />
+        <img class="coverflow-slide__corner coverflow-slide__corner--br" data-paper-tone="" src="assets/template/goc-khung-trai.webp?v=v14" alt="" aria-hidden="true" />
+      </button>
+    `
+    )
+    .join("");
+
+  const slides = Array.from(stage.querySelectorAll(".coverflow-slide"));
+  const slideImgs = slides.map((el) => el.querySelector("img"));
+
+  // Start at photo index 2 (3rd Việt Phục photo) so all visible slots start in harmonious crimson tone
+  let activeIndex = total > 2 ? 2 : 0;
+  let lbIndex = activeIndex;
   let lastTriggerEl = null;
 
-  function preloadPhoto(index) {
-    if (!activePhotos.length) return;
-    const idx = ((index % activePhotos.length) + activePhotos.length) % activePhotos.length;
-    const img = new Image();
-    img.src = activePhotos[idx].src;
-  }
+  let isInView = false;
+  let isHovering = false;
+  let isDragging = false;
+  let autoplayTimer = 0;
+  let resumeTimer = 0;
 
-  function renderTabs() {
-    tabsEl.innerHTML = chapters
-      .map((ch) => {
-        const count = (GALLERY_MANIFEST[ch.id] || []).length;
-        const isActive = ch.id === activeChapterId;
-        return `
-          <button
-            type="button"
-            class="gallery-tab${isActive ? " is-active" : ""}"
-            data-chapter="${escapeHtml(ch.id)}"
-            role="tab"
-            aria-selected="${isActive}"
-          >
-            <span>${escapeHtml(ch.title)}</span>
-            <span class="gallery-tab__count">${String(count).padStart(2, "0")}</span>
-          </button>
-        `;
-      })
-      .join("");
-  }
+  function hydrateNearbyImages() {
+    for (let i = 0; i < total; i += 1) {
+      const dist = Math.abs(wrapDelta(i - activeIndex, total));
+      if (dist > 3) continue;
 
-  function renderExhibition(photos) {
-    const totalStr = String(photos.length).padStart(2, "0");
+      const img = slideImgs[i];
+      const photo = photos[i];
+      if (!img || !photo) continue;
 
-    exhibitionEl.classList.add("is-switching");
-    exhibitionEl.innerHTML = photos
-      .map((photo, idx) => {
-        const slotClass = EXHIBIT_SLOTS[idx % EXHIBIT_SLOTS.length];
-        const numStr = String(idx + 1).padStart(2, "0");
-        return `
-          <figure class="exhibit-item ${slotClass} reveal-photo" style="--gi: ${idx % 4}">
-            <button
-              type="button"
-              class="exhibit-item__btn"
-              data-index="${idx}"
-              data-cursor="XEM"
-              aria-label="Phóng to ảnh ${numStr}: ${escapeHtml(photo.caption)}"
-            >
-              <div class="exhibit-item__media">
-                <img
-                  src="${escapeHtml(photo.src)}"
-                  alt="${escapeHtml(photo.caption)}"
-                  width="${photo.w || 960}"
-                  height="${photo.h || 1440}"
-                  loading="${idx < 2 ? "eager" : "lazy"}"
-                  decoding="async"
-                />
-              </div>
-              <figcaption class="exhibit-item__meta">
-                <span class="exhibit-item__num">${numStr} / ${totalStr}</span>
-                <span class="exhibit-item__caption">${escapeHtml(photo.caption)}</span>
-              </figcaption>
-            </button>
-          </figure>
-        `;
-      })
-      .join("");
-
-    requestAnimationFrame(() => {
-      exhibitionEl.classList.remove("is-switching");
-      observePhotoReveals(exhibitionEl);
-      refreshScrollDriven();
-    });
-  }
-
-  function renderChapter(chapterId) {
-    const chapter =
-      chapters.find((c) => c.id === chapterId) ||
-      chapters[0] || { id: chapterId, title: "", subtitle: "" };
-    activeChapterId = chapter.id;
-    activePhotos = GALLERY_MANIFEST[activeChapterId] || [];
-
-    tabsEl.querySelectorAll(".gallery-tab").forEach((btn) => {
-      const isActive = btn.dataset.chapter === activeChapterId;
-      btn.classList.toggle("is-active", isActive);
-      btn.setAttribute("aria-selected", String(isActive));
-    });
-
-    if (descEl) {
-      const subtitle = chapter.subtitle || "";
-      descEl.textContent = subtitle;
-      descEl.hidden = !subtitle;
+      const desiredSrc = dist <= 1 ? photo.src : photo.thumb || photo.src;
+      const curSrc = img.dataset.loadedSrc || "";
+      if (!curSrc || (dist <= 1 && curSrc !== photo.src)) {
+        img.src = desiredSrc;
+        img.dataset.loadedSrc = desiredSrc;
+      }
     }
+  }
 
-    renderExhibition(activePhotos);
+  function updateProgress() {
+    if (progressEl) {
+      progressEl.style.transform = `scaleX(${((activeIndex + 1) / total).toFixed(4)})`;
+    }
+  }
+
+  function layoutSlides(dragFraction = 0) {
+    for (let i = 0; i < total; i += 1) {
+      const slide = slides[i];
+      const d = wrapDelta(i - activeIndex, total);
+      const rel = d + dragFraction;
+      const abs = Math.abs(rel);
+      const pose = computePose(rel);
+
+      slide.style.transform = `translate(-50%, -50%) translate3d(${pose.x.toFixed(
+        2
+      )}%, 0, ${pose.z.toFixed(1)}px) rotateY(${pose.rotY.toFixed(
+        2
+      )}deg) scale(${pose.scale.toFixed(3)})`;
+      slide.style.opacity = pose.opacity.toFixed(3);
+      slide.style.filter = `brightness(${pose.bright.toFixed(3)})`;
+      slide.style.zIndex = String(Math.round(30 - abs * 10));
+      slide.style.pointerEvents = abs <= 2.15 ? "auto" : "none";
+
+      if (d === 0) {
+        slide.dataset.slot = "0";
+        slide.setAttribute("aria-current", "true");
+        slide.tabIndex = 0;
+      } else {
+        slide.removeAttribute("aria-current");
+        slide.tabIndex = -1;
+        slide.dataset.slot = Math.abs(d) <= 2 ? String(d) : "hidden";
+      }
+    }
+  }
+
+  function goTo(idx) {
+    activeIndex = ((idx % total) + total) % total;
+    hydrateNearbyImages();
+    updateProgress();
+    layoutSlides(0);
+  }
+
+  function stopAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = 0;
+    }
+    if (resumeTimer) {
+      clearTimeout(resumeTimer);
+      resumeTimer = 0;
+    }
+  }
+
+  function isLightboxOpen() {
+    return Boolean(lightbox?.classList.contains("is-open"));
+  }
+
+  function canAutoplay() {
+    return (
+      !reducedMotion &&
+      isInView &&
+      !isHovering &&
+      !isDragging &&
+      !isLightboxOpen() &&
+      !document.hidden
+    );
+  }
+
+  function syncAutoplay() {
+    if (!canAutoplay()) {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = 0;
+      }
+      return;
+    }
+    if (!autoplayTimer) {
+      autoplayTimer = setInterval(() => {
+        if (canAutoplay()) {
+          goTo(activeIndex + 1);
+        }
+      }, AUTOPLAY_INTERVAL_MS);
+    }
+  }
+
+  function pauseForInteraction() {
+    stopAutoplay();
+    resumeTimer = setTimeout(() => {
+      resumeTimer = 0;
+      syncAutoplay();
+    }, AUTOPLAY_RESUME_DELAY_MS);
+  }
+
+  function preloadLightbox(index) {
+    const idx = ((index % total) + total) % total;
+    const img = new Image();
+    img.src = photos[idx].src;
   }
 
   function showLightboxPhoto(index) {
-    if (!activePhotos.length || !lbImg) return;
-    currentIndex = (index + activePhotos.length) % activePhotos.length;
-    const photo = activePhotos[currentIndex];
+    if (!lbImg) return;
+    lbIndex = ((index % total) + total) % total;
+    const photo = photos[lbIndex];
 
     lbImg.classList.add("is-switching");
-    const nextLoader = new Image();
-    nextLoader.onload = () => {
+    const loader = new Image();
+    loader.onload = () => {
       lbImg.src = photo.src;
-      lbImg.alt = photo.caption;
+      lbImg.alt = coupleAlt;
       lbImg.classList.remove("is-switching");
     };
-    nextLoader.onerror = () => {
+    loader.onerror = () => {
       lbImg.src = photo.src;
-      lbImg.alt = photo.caption;
+      lbImg.alt = coupleAlt;
       lbImg.classList.remove("is-switching");
     };
-    nextLoader.src = photo.src;
+    loader.src = photo.src;
 
-    if (lbCaption) lbCaption.textContent = photo.caption;
-    if (lbCounter) {
-      lbCounter.textContent = `${String(currentIndex + 1).padStart(2, "0")} / ${String(
-        activePhotos.length
-      ).padStart(2, "0")}`;
-    }
-
-    preloadPhoto(currentIndex + 1);
-    preloadPhoto(currentIndex - 1);
+    preloadLightbox(lbIndex + 1);
+    preloadLightbox(lbIndex - 1);
   }
 
-  function openLightbox(index) {
+  function openLightbox(index = activeIndex) {
     if (!lightbox) return;
+    lastTriggerEl = slides[activeIndex] || stage;
     showLightboxPhoto(index);
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    lbClose?.focus();
+    stopAutoplay();
+    lbClose?.focus({ preventScroll: true });
   }
 
-  function closeLightbox() {
+  function closeLightbox(viaKeyboard = false) {
     if (!lightbox) return;
     lightbox.classList.remove("is-open");
     lightbox.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    lastTriggerEl?.focus();
+    goTo(lbIndex);
+    if (viaKeyboard) {
+      lastTriggerEl?.focus?.({ preventScroll: true });
+    }
+    pauseForInteraction();
   }
 
-  tabsEl.addEventListener("click", (e) => {
-    const btn = e.target.closest(".gallery-tab");
-    if (!btn) return;
-    renderChapter(btn.dataset.chapter);
+  lbClose?.addEventListener("click", () => closeLightbox(false));
+  lbPrev?.addEventListener("click", () => showLightboxPhoto(lbIndex - 1));
+  lbNext?.addEventListener("click", () => showLightboxPhoto(lbIndex + 1));
+
+  // Pointer Drag / Swipe on Coverflow Stage
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+  let lastDx = 0;
+  let suppressClick = false;
+  let clearSuppressTimer = 0;
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    startTime = performance.now();
+    lastDx = 0;
+    isDragging = false;
+    suppressClick = false;
+    clearTimeout(clearSuppressTimer);
   });
 
-  exhibitionEl.addEventListener("click", (e) => {
-    const btn = e.target.closest(".exhibit-item__btn");
-    if (!btn) return;
-    const idx = Number(btn.dataset.index);
-    if (!Number.isNaN(idx)) {
-      lastTriggerEl = btn;
-      openLightbox(idx);
+  stage.addEventListener("pointermove", (e) => {
+    if (pointerId !== e.pointerId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    lastDx = dx;
+
+    if (!isDragging) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        isDragging = true;
+        suppressClick = true;
+        stage.classList.add("is-dragging");
+        stopAutoplay();
+        try {
+          stage.setPointerCapture(e.pointerId);
+        } catch {}
+      } else {
+        return;
+      }
+    }
+
+    const slideW = slides[activeIndex]?.getBoundingClientRect().width || 220;
+    const fraction = clamp(dx / (slideW * 0.72), -1.15, 1.15);
+    layoutSlides(fraction);
+  });
+
+  function finishPointerDrag(e) {
+    if (pointerId !== e.pointerId) return;
+    pointerId = null;
+
+    if (!isDragging) return;
+    isDragging = false;
+    stage.classList.remove("is-dragging");
+    try {
+      if (stage.hasPointerCapture(e.pointerId)) {
+        stage.releasePointerCapture(e.pointerId);
+      }
+    } catch {}
+
+    const elapsed = performance.now() - startTime;
+    const committed = Math.abs(lastDx) > 36 || (elapsed < 260 && Math.abs(lastDx) > 18);
+    if (committed) {
+      goTo(activeIndex + (lastDx < 0 ? 1 : -1));
+    } else {
+      layoutSlides(0);
+    }
+
+    clearSuppressTimer = setTimeout(() => {
+      suppressClick = false;
+    }, 60);
+    pauseForInteraction();
+  }
+
+  stage.addEventListener("pointerup", finishPointerDrag);
+  stage.addEventListener("pointercancel", finishPointerDrag);
+
+  function findSlideAtPoint(clientX, clientY) {
+    const candidates = slides
+      .filter((s) => s.dataset.slot && s.dataset.slot !== "hidden")
+      .sort((a, b) => Number(b.style.zIndex || 0) - Number(a.style.zIndex || 0));
+    for (const s of candidates) {
+      const r = s.getBoundingClientRect();
+      if (
+        clientX >= r.left &&
+        clientX <= r.right &&
+        clientY >= r.top &&
+        clientY <= r.bottom
+      ) {
+        return s;
+      }
+    }
+    return null;
+  }
+
+  stage.addEventListener("click", (e) => {
+    if (suppressClick) {
+      suppressClick = false;
+      e.preventDefault();
+      return;
+    }
+    const slide =
+      e.target.closest(".coverflow-slide") || findSlideAtPoint(e.clientX, e.clientY);
+    if (!slide) return;
+
+    const idx = Number(slide.dataset.index);
+    if (!Number.isInteger(idx)) return;
+
+    if (idx === activeIndex) {
+      openLightbox(activeIndex);
+    } else {
+      goTo(idx);
+      pauseForInteraction();
     }
   });
 
-  lbClose?.addEventListener("click", closeLightbox);
-  lbPrev?.addEventListener("click", () => showLightboxPhoto(currentIndex - 1));
-  lbNext?.addEventListener("click", () => showLightboxPhoto(currentIndex + 1));
+  stage.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goTo(activeIndex + 1);
+      pauseForInteraction();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goTo(activeIndex - 1);
+      pauseForInteraction();
+    }
+  });
 
-  lightbox?.addEventListener("click", (e) => {
-    if (e.target === lightbox) closeLightbox();
+  stage.addEventListener("mouseenter", () => {
+    isHovering = true;
+    syncAutoplay();
+  });
+  stage.addEventListener("mouseleave", () => {
+    isHovering = false;
+    syncAutoplay();
   });
 
   document.addEventListener("keydown", (e) => {
-    if (!lightbox?.classList.contains("is-open")) return;
-    if (e.key === "Escape") closeLightbox();
-    if (e.key === "ArrowLeft") showLightboxPhoto(currentIndex - 1);
-    if (e.key === "ArrowRight") showLightboxPhoto(currentIndex + 1);
+    if (!isLightboxOpen()) return;
+    if (e.key === "Escape") closeLightbox(true);
+    if (e.key === "ArrowLeft") showLightboxPhoto(lbIndex - 1);
+    if (e.key === "ArrowRight") showLightboxPhoto(lbIndex + 1);
   });
 
-  let touchStartX = 0;
-  lightbox?.addEventListener(
-    "touchstart",
-    (e) => {
-      touchStartX = e.changedTouches[0]?.clientX || 0;
-    },
-    { passive: true }
-  );
-  lightbox?.addEventListener(
-    "touchend",
-    (e) => {
-      const delta = (e.changedTouches[0]?.clientX || 0) - touchStartX;
-      if (Math.abs(delta) > 48) {
-        showLightboxPhoto(delta > 0 ? currentIndex - 1 : currentIndex + 1);
-      }
-    },
-    { passive: true }
-  );
+  // Swipe (touch & mouse drag) + backdrop click inside Lightbox
+  let lbPointerId = null;
+  let lbStartX = 0;
+  let lbSwiped = false;
 
-  renderTabs();
-  renderChapter(activeChapterId);
+  lightbox?.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".lightbox__icon")) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    lbPointerId = e.pointerId;
+    lbStartX = e.clientX;
+    lbSwiped = false;
+  });
+
+  lightbox?.addEventListener("pointerup", (e) => {
+    if (lbPointerId !== e.pointerId) return;
+    lbPointerId = null;
+    const dx = e.clientX - lbStartX;
+    if (Math.abs(dx) > 42) {
+      lbSwiped = true;
+      showLightboxPhoto(dx > 0 ? lbIndex - 1 : lbIndex + 1);
+    }
+  });
+
+  lightbox?.addEventListener("pointercancel", () => {
+    lbPointerId = null;
+  });
+
+  lightbox?.addEventListener("click", (e) => {
+    if (lbSwiped) {
+      lbSwiped = false;
+      return;
+    }
+    if (e.target === lightbox) {
+      closeLightbox(false);
+    }
+  });
+
+  if ("IntersectionObserver" in window && section) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          isInView = entry.isIntersecting;
+        }
+        syncAutoplay();
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(section);
+  } else {
+    isInView = true;
+  }
+
+  document.addEventListener("visibilitychange", syncAutoplay);
+
+  goTo(activeIndex);
 }

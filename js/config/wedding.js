@@ -38,23 +38,19 @@ export const WEDDING_CONFIG = {
       shortName: "Thế Anh",
       birthOrder: "Chú Rể",
       quote: "",
-      photoModern: "assets/images/couple/groom-modern.webp",
-      photoTraditional: "assets/images/couple/groom-trad.webp",
     },
     bride: {
       fullName: "Lê Bích Ngọc",
       shortName: "Bích Ngọc",
       birthOrder: "Cô Dâu",
       quote: "",
-      photoModern: "assets/images/couple/bride-modern.webp",
-      photoTraditional: "assets/images/couple/bride-trad.webp",
     },
     monogram: "A & N",
     heroEyebrow: "Save The Date",
     heroQuote: "",
     saveDateCaption: "",
     thankYouMessage:
-      "Cảm ơn bạn đã dành thời gian đến chung vui trong ngày trọng đại. Rất hân hạnh được đón tiếp bạn vào tháng 01 này!",
+      "Sự hiện diện và lời chúc phúc của bạn là món quà trân quý nhất với gia đình chúng mình.",
   },
 
   families: {
@@ -76,9 +72,6 @@ export const WEDDING_CONFIG = {
 
   photos: {
     heroMain: "assets/images/hero/hero-main.webp",
-    saveTheDate: "assets/images/highlights/save-the-date.webp",
-    rsvpInvite: "assets/images/highlights/rsvp-invite.webp",
-    finaleBow: "assets/images/highlights/finale-bow.webp",
   },
 
   calendar: {

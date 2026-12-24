@@ -23,10 +23,11 @@ const SHEET_SUMMARY = "Thống Kê Theo Buổi";
 
 const EVENT_COLUMNS = [
   { id: "nap-tai", label: "Lễ Nạp Tài (16/01)" },
-  { id: "tiec-toi-gai", label: "Tối Chơi Nhà Gái (17/01)" },
-  { id: "tiec-toi-trai", label: "Tối Chơi Nhà Trai (18/01)" },
-  { id: "vu-quy", label: "Lễ Vu Quy Nhà Gái (19/01)" },
-  { id: "thanh-hon", label: "Lễ Thành Hôn Nhà Trai (19/01)" },
+  { id: "tiec-than-mat-gai", label: "Tiệc Thân Mật Nhà Gái (17/01)" },
+  { id: "tiec-than-mat-trai", label: "Tiệc Thân Mật Nhà Trai (17/01)" },
+  { id: "dem-nhac-gai", label: "Đêm Nhạc Chung Vui Nhà Gái (17/01)" },
+  { id: "dem-nhac-trai", label: "Đêm Nhạc Chung Vui Nhà Trai (18/01)" },
+  { id: "thanh-hon", label: "Lễ Thành Hôn (19/01)" },
 ];
 
 function doPost(e) {

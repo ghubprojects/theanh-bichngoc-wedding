@@ -1,17 +1,16 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=p5";
-import { getEventDateParts } from "./calendar.js?v=p5";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v14";
+import { getEventDateParts } from "./calendar.js?v=v14";
 import {
   copyToClipboard,
   escapeHtml,
   launchLacquerSealEffect,
   showToast,
   stripVietnameseAccents,
-} from "./effects.js?v=p5";
-import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=p5";
+} from "./effects.js?v=v14";
+import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=v14";
 
 /**
- * RSVP kín (chống gửi trùng bằng submissionKey + nhớ phản hồi đã gửi)
- * + Popup Hộp Hỷ Mừng Cưới (VietQR kèm nội dung CK, Copy STK tương thích Zalo, Lưu ảnh QR).
+ * RSVP tối giản dạng thiệp hồi đáp + Popup Quà Mừng Cưới.
  */
 export function initRsvpAndGift(guestContext) {
   initRsvpForm(guestContext);
@@ -35,14 +34,34 @@ function getOrCreateSubmissionKey(storageKey) {
   return generated;
 }
 
+function getEventRowParts(ev, allEvents) {
+  const parts = getEventDateParts(ev);
+  const ddmm = `${String(parts.day).padStart(2, "0")}/${String(parts.month).padStart(
+    2,
+    "0"
+  )}`;
+  const cleanTitle = ev.shortTitle.replace(/\s*\([^)]*\)/g, "").trim();
+  const hasSiblingSameKindDate = allEvents.some(
+    (other) =>
+      other.id !== ev.id &&
+      other.kind === ev.kind &&
+      other.dateIso === ev.dateIso
+  );
+  const titleLabel = hasSiblingSameKindDate ? ev.shortTitle : cleanTitle;
+  return { titleLabel, ddmm };
+}
+
 function initRsvpForm(guestContext) {
   const form = document.getElementById("rsvp-form");
   const successBox = document.getElementById("rsvp-success");
+  const successTitleEl = document.getElementById("rsvp-success-title");
   const summaryEl = document.getElementById("rsvp-success-desc");
   const attendingFields = document.getElementById("rsvp-attending-fields");
   const singleEventEl = document.getElementById("rsvp-single-event");
   const eventsWrap = document.getElementById("rsvp-events-wrap");
   const eventsListEl = document.getElementById("rsvp-events-list");
+  const nameFieldEl = document.getElementById("rsvp-name-field");
+  const guestSignedEl = document.getElementById("rsvp-guest-signed");
   const nameInput = document.getElementById("rsvp-name");
   const countValEl = document.getElementById("rsvp-count-val");
   const countInput = document.getElementById("rsvp-count");
@@ -55,28 +74,31 @@ function initRsvpForm(guestContext) {
 
   if (!form || !eventsListEl) return;
 
+  const SUBMIT_BTN_HTML = submitBtn?.innerHTML || "Gửi hồi đáp";
   let lastRenderedState = null;
   const storageKey = getStorageKey(guestContext);
 
-  if (guestContext.hasCustomGuest && nameInput) {
-    nameInput.value = guestContext.guestName;
+  if (guestContext.hasCustomGuest) {
+    if (nameInput) nameInput.value = guestContext.guestName;
+    if (nameFieldEl) nameFieldEl.hidden = true;
+    if (guestSignedEl) {
+      guestSignedEl.textContent = guestContext.guestName;
+      guestSignedEl.hidden = false;
+    }
+  } else {
+    if (nameFieldEl) nameFieldEl.hidden = false;
+    if (guestSignedEl) guestSignedEl.hidden = true;
   }
 
   eventsListEl.innerHTML = guestContext.invitedEvents
     .map((ev) => {
-      const parts = getEventDateParts(ev);
-      const dayStr = String(parts.day).padStart(2, "0");
-      const monthStr = String(parts.month).padStart(2, "0");
-      const metaText = ev.timeDisplay
-        ? `${ev.timeDisplay} · ${dayStr}/${monthStr}`
-        : `${dayStr}/${monthStr}`;
+      const { titleLabel, ddmm } = getEventRowParts(ev, guestContext.invitedEvents);
       return `
       <label class="rsvp-event-check">
         <input type="checkbox" name="events" value="${escapeHtml(ev.id)}" checked />
-        <span class="rsvp-event-check__body">
-          <span class="rsvp-event-check__title">${escapeHtml(ev.shortTitle)}</span>
-          <span class="rsvp-event-check__meta">${escapeHtml(metaText)}</span>
-        </span>
+        <span class="rsvp-event-check__mark" aria-hidden="true"></span>
+        <span class="rsvp-event-check__title">${escapeHtml(titleLabel)}</span>
+        <span class="rsvp-event-check__date">${escapeHtml(ddmm)}</span>
       </label>
     `;
     })
@@ -90,19 +112,25 @@ function initRsvpForm(guestContext) {
       const singleMeta = onlyEv.timeDisplay
         ? `${onlyEv.timeDisplay} · ${onlyEv.dateSolar}`
         : onlyEv.dateSolar;
-      singleEventEl.innerHTML = `Buổi tham dự: <strong>${escapeHtml(
-        onlyEv.shortTitle
-      )}</strong> (${escapeHtml(singleMeta)})`;
+      singleEventEl.innerHTML = `${escapeHtml(onlyEv.shortTitle)} (${escapeHtml(
+        singleMeta
+      )})`;
     }
   } else {
     if (eventsWrap) eventsWrap.hidden = false;
     if (singleEventEl) singleEventEl.hidden = true;
   }
 
+  const rsvpStage = document.getElementById("rsvp-porch-stage");
+  const syncRsvpMood = (mood) => {
+    if (rsvpStage) rsvpStage.dataset.rsvpMood = mood;
+  };
+
   const toggleAttendingFields = () => {
     const attending =
       form.querySelector('input[name="attendance"]:checked')?.value === "yes";
     if (attendingFields) attendingFields.hidden = !attending;
+    syncRsvpMood(attending ? "yes" : "no");
   };
 
   form.querySelectorAll('input[name="attendance"]').forEach((radio) => {
@@ -124,6 +152,11 @@ function initRsvpForm(guestContext) {
     const targetDownloadBtn =
       downloadPassBtn || document.getElementById("rsvp-download-pass-btn");
 
+    if (successTitleEl) {
+      successTitleEl.textContent =
+        state.attendance === "yes" ? "Đã Xác Nhận Tham Dự" : "Đã Nhận Phản Hồi";
+    }
+
     if (summaryEl) {
       if (state.attendance === "yes") {
         summaryEl.innerHTML = `Cảm ơn <strong>${escapeHtml(
@@ -132,7 +165,7 @@ function initRsvpForm(guestContext) {
       } else {
         summaryEl.innerHTML = `Cảm ơn <strong>${escapeHtml(
           state.guestName
-        )}</strong> đã phản hồi. Rất tiếc khi chưa thể đón tiếp bạn lần này — hẹn sớm có dịp gặp gỡ nhé!`;
+        )}</strong> đã gửi phản hồi. Rất tiếc khi chưa thể đón tiếp bạn lần này — hẹn sớm có dịp gặp gỡ nhé!`;
       }
     }
 
@@ -150,6 +183,7 @@ function initRsvpForm(guestContext) {
       successBox.hidden = false;
       successBox.removeAttribute("hidden");
     }
+    syncRsvpMood(state.attendance === "yes" ? "submitted" : "no");
   };
 
   downloadPassBtn?.addEventListener("click", () => {
@@ -158,7 +192,6 @@ function initRsvpForm(guestContext) {
     }
   });
 
-  // Khôi phục trạng thái nếu khách đã xác nhận trước đó (tránh gửi lặp vô tình)
   try {
     const savedState = JSON.parse(localStorage.getItem(storageKey) || "null");
     if (savedState && savedState.guestName) {
@@ -190,7 +223,10 @@ function initRsvpForm(guestContext) {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const name = (nameInput?.value || "").trim();
+    const rawName = guestContext.hasCustomGuest
+      ? guestContext.guestName
+      : nameInput?.value || "";
+    const name = rawName.trim();
     if (!name) {
       showToast("Vui lòng nhập tên của bạn nhé!");
       nameInput?.focus();
@@ -236,7 +272,7 @@ function initRsvpForm(guestContext) {
 
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.textContent = "Đang gửi xác nhận...";
+      submitBtn.textContent = "Đang gửi...";
     }
 
     try {
@@ -261,7 +297,7 @@ function initRsvpForm(guestContext) {
           savedList.push(payload);
         }
         localStorage.setItem("wedding_rsvp_demo", JSON.stringify(savedList));
-        await new Promise((r) => setTimeout(r, 380));
+        await new Promise((r) => setTimeout(r, 320));
       }
 
       const localState = {
@@ -271,6 +307,7 @@ function initRsvpForm(guestContext) {
         selectedEventIds,
         selectedEventNames,
         banquetTime: guestContext.banquetTime || "",
+        note: "",
       };
       try {
         localStorage.setItem(storageKey, JSON.stringify(localState));
@@ -281,14 +318,16 @@ function initRsvpForm(guestContext) {
       renderSuccessSummary(localState);
       if (attendance === "yes") {
         launchLacquerSealEffect();
+        showToast("Đã ghi nhận phản hồi tham dự của bạn!");
+      } else {
+        showToast("Cảm ơn bạn đã gửi phản hồi tới gia đình!");
       }
-      showToast("Đã ghi nhận xác nhận tham dự của bạn!");
     } catch {
       showToast("Có chút gián đoạn kết nối, bạn vui lòng thử gửi lại nhé!");
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Gửi Xác Nhận Tham Dự";
+        submitBtn.innerHTML = SUBMIT_BTN_HTML;
       }
     }
   });
@@ -296,13 +335,16 @@ function initRsvpForm(guestContext) {
   resetBtn?.addEventListener("click", () => {
     form.hidden = false;
     if (successBox) successBox.hidden = true;
-    nameInput?.focus();
+    toggleAttendingFields();
+    if (!nameFieldEl?.hidden) {
+      nameInput?.focus();
+    }
   });
 }
 
 function initGiftModal(guestContext) {
-  const triggerCard = document.getElementById("gift-trigger-card");
-  const openBtn = document.getElementById("gift-open-btn");
+  const giftFab = document.getElementById("gift-fab");
+  const triggerBtns = document.querySelectorAll("[data-open-gift]");
   const backdrop = document.getElementById("gift-modal-backdrop");
   const closeBtn = document.getElementById("gift-modal-close");
   const tabBtns = document.querySelectorAll(".gift-tab");
@@ -314,11 +356,12 @@ function initGiftModal(guestContext) {
   const saveQrBtn = document.getElementById("gift-save-qr-btn");
 
   if (!guestContext.showGiftBox) {
-    if (triggerCard) triggerCard.style.display = "none";
+    if (giftFab) giftFab.hidden = true;
     return;
   }
 
   let activeSide = guestContext.defaultGiftSide || "groom";
+  let lastTriggerBtn = triggerBtns[0] || giftFab || null;
   let currentQrUrl = "";
 
   const getTransferNote = () => {
@@ -394,30 +437,37 @@ function initGiftModal(guestContext) {
     }
   };
 
-  const openModal = () => {
-    renderBankSide(activeSide);
+  const openModal = (side = activeSide) => {
+    renderBankSide(side);
     backdrop?.classList.add("is-open");
     backdrop?.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    closeBtn?.focus();
+    closeBtn?.focus({ preventScroll: true });
   };
 
-  const closeModal = () => {
+  const closeModal = (viaKeyboard = false) => {
     backdrop?.classList.remove("is-open");
     backdrop?.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-    openBtn?.focus();
+    if (viaKeyboard) {
+      lastTriggerBtn?.focus({ preventScroll: true });
+    }
   };
 
-  openBtn?.addEventListener("click", openModal);
-  closeBtn?.addEventListener("click", closeModal);
+  triggerBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      lastTriggerBtn = btn;
+      openModal(btn.dataset.openGift || activeSide);
+    });
+  });
+  closeBtn?.addEventListener("click", () => closeModal(false));
   backdrop?.addEventListener("click", (e) => {
-    if (e.target === backdrop) closeModal();
+    if (e.target === backdrop) closeModal(false);
   });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && backdrop?.classList.contains("is-open")) {
-      closeModal();
+      closeModal(true);
     }
   });
 
@@ -436,7 +486,6 @@ function initGiftModal(guestContext) {
     );
   });
 
-  // Hỗ trợ lưu ảnh QR về điện thoại để khách mở app ngân hàng quét từ thư viện ảnh
   saveQrBtn?.addEventListener("click", async () => {
     const info = WEDDING_CONFIG.giftBox[activeSide];
     if (!currentQrUrl) {
@@ -457,7 +506,6 @@ function initGiftModal(guestContext) {
       setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
       showToast("Đã tải ảnh mã QR về máy!");
     } catch {
-      // Fallback an toàn cho Zalo/iOS WebView: mở trực tiếp ảnh QR để khách bấm giữ lưu ảnh
       window.open(currentQrUrl, "_blank", "noopener,noreferrer");
       showToast("Đã mở ảnh QR — bạn chạm giữ ảnh để lưu về máy nhé!");
     }

@@ -1,8 +1,8 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=p5";
-import { getEventDateParts } from "./calendar.js?v=p5";
-import { escapeHtml, showToast, stripVietnameseAccents } from "./effects.js?v=p5";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v14";
+import { getEventDateParts } from "./calendar.js?v=v14";
+import { escapeHtml, showToast, stripVietnameseAccents } from "./effects.js?v=v14";
 
-const PASS_AVATAR_SRC = "assets/images/gallery/do-co-dien/09-thumb.webp";
+const PASS_AVATAR_SRC = "assets/images/gallery/viet-phuc/02-thumb.webp";
 
 function resolveConfirmedEvents(selectedEventIds, invitedEvents = null) {
   const sourceEvents =
@@ -322,31 +322,62 @@ export async function downloadWeddingPassPng(state, invitedEvents = null) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  // 1. Background Lacquer Gradient
+  // 1. Background Wine-Red Cotton Paper Gradient (#721016 -> #540b11)
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, "#12090b");
-  bgGrad.addColorStop(0.55, "#1d0f13");
-  bgGrad.addColorStop(1, "#12090b");
+  bgGrad.addColorStop(0, "#721016");
+  bgGrad.addColorStop(0.55, "#5e0d12");
+  bgGrad.addColorStop(1, "#4c111d");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle top radial vermilion warmth
-  const glow = ctx.createRadialGradient(W * 0.5, 220, 40, W * 0.5, 220, 560);
-  glow.addColorStop(0, "rgba(122, 17, 29, 0.28)");
-  glow.addColorStop(1, "rgba(18, 9, 11, 0)");
+  // Warm vermilion center aura
+  const glow = ctx.createRadialGradient(W * 0.5, 240, 40, W * 0.5, 240, 560);
+  glow.addColorStop(0, "rgba(182, 42, 48, 0.34)");
+  glow.addColorStop(1, "rgba(84, 11, 17, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Gold Mist Double Hairline Borders
-  ctx.strokeStyle = "rgba(223, 197, 155, 0.42)";
-  ctx.lineWidth = 2;
-  drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 4);
-  ctx.stroke();
+  // Subtle decorative sóng thủy ba wave arcs along top & bottom bands
+  ctx.save();
+  ctx.strokeStyle = "rgba(235, 211, 170, 0.08)";
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i < 4; i += 1) {
+    const r = 110 + i * 38;
+    ctx.beginPath();
+    ctx.arc(W * 0.14, 140, r, 0, Math.PI * 0.85);
+    ctx.stroke();
 
-  ctx.strokeStyle = "rgba(223, 197, 155, 0.16)";
-  ctx.lineWidth = 1;
-  drawRoundedRect(ctx, 64, 64, W - 128, H - 128, 2);
-  ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(W * 0.86, H - 140, r, Math.PI, Math.PI * 1.85);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 2. Gold-Cream V3 Notched/Chamfered Classical Double Hairline Borders
+  const drawChamferFrame = (inset, chamfer, strokeColor, lw) => {
+    const x0 = inset;
+    const y0 = inset;
+    const x1 = W - inset;
+    const y1 = H - inset;
+    ctx.save();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(x0 + chamfer, y0);
+    ctx.lineTo(x1 - chamfer, y0);
+    ctx.lineTo(x1, y0 + chamfer);
+    ctx.lineTo(x1, y1 - chamfer);
+    ctx.lineTo(x1 - chamfer, y1);
+    ctx.lineTo(x0 + chamfer, y1);
+    ctx.lineTo(x0, y1 - chamfer);
+    ctx.lineTo(x0, y0 + chamfer);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  drawChamferFrame(44, 18, "rgba(235, 211, 170, 0.54)", 2);
+  drawChamferFrame(60, 14, "rgba(235, 211, 170, 0.22)", 1);
 
   // 3. Header Band
   const serial = computeSerialCode(
@@ -469,12 +500,12 @@ export async function downloadWeddingPassPng(state, invitedEvents = null) {
   ctx.font = '400 22px "Be Vietnam Pro", sans-serif';
   ctx.fillText("Rất hân hạnh được đón tiếp bạn trong ngày vui!", 104, 1406);
 
-  // Song Hỷ Lacquer Seal in bottom-right
+  // Song Hỷ Gold-Cream Seal in bottom-right (high contrast on crimson)
   const sealW = 84;
   const sealH = 96;
   const sealX = W - 104 - sealW;
   const sealY = 1326;
-  drawSongHySeal(ctx, sealX, sealY, sealW, sealH, "#d63a40");
+  drawSongHySeal(ctx, sealX, sealY, sealW, sealH, "#ebd3aa");
 
   // 10. Export PNG (safe In-App Browser overlay + standard download)
   const isInAppBrowser =

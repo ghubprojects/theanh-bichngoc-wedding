@@ -1,32 +1,17 @@
-import { WEDDING_CONFIG } from "./config/wedding.js?v=p5";
-import { getGuestContext } from "./modules/personalization.js?v=p5";
-import { createMusicController } from "./modules/audio.js?v=p5";
-import { initPremiere } from "./modules/premiere.js?v=p5";
-import {
-  buildGoogleCalendarUrl,
-  getEventDateParts,
-  initCountdown,
-  renderMonthlyCalendar,
-} from "./modules/calendar.js?v=p5";
-import { initGallery } from "./modules/gallery.js?v=p5";
-import { initRingCeremony } from "./modules/ring-ceremony.js?v=p5";
-import {
-  initScrollDrivenAnimations,
-  refreshScrollDriven,
-} from "./modules/scroll-driven.js?v=p5";
-import { initRsvpAndGift } from "./modules/rsvp.js?v=p5";
+import { WEDDING_CONFIG } from "./config/wedding.js?v=v14";
+import { getGuestContext } from "./modules/personalization.js?v=v14";
+import { createMusicController } from "./modules/audio.js?v=v14";
+import { initPremiere } from "./modules/premiere.js?v=v14";
+import { getEventDateParts } from "./modules/calendar.js?v=v14";
+import { initGallery } from "./modules/gallery.js?v=v14";
+import { initStorybookScroll } from "./modules/storybook-scroll.js?v=v14";
+import { initRsvpAndGift } from "./modules/rsvp.js?v=v14";
 import {
   escapeHtml,
-  initChromeAndParallax,
-  initEditorialCursor,
-  initFinaleCurtain,
-  initRollButtons,
-  initScrollReveals,
   initSmoothScroll,
-  initTextAnimations,
-  observePhotoReveals,
+  onUnifiedScroll,
   scrollToTarget,
-} from "./modules/effects.js?v=p5";
+} from "./modules/effects.js?v=v14";
 
 function setText(id, value) {
   const el = document.getElementById(id);
@@ -34,271 +19,267 @@ function setText(id, value) {
 }
 
 function hydrateStaticCopy(ctx) {
-  const { couple, families, photos, calendar, rsvp, giftBox, site } =
-    WEDDING_CONFIG;
+  const { couple, families, site } = WEDDING_CONFIG;
 
   document.title = ctx.hasCustomGuest
     ? `Kính mời ${ctx.guestName} — ${couple.groom.shortName} & ${couple.bride.shortName}`
     : site.title;
 
-  const coupleShort = `${couple.groom.shortName} & ${couple.bride.shortName}`;
+  setText("opener-groom-name", couple.groom.shortName);
+  setText("opener-bride-name", couple.bride.shortName);
 
-  // Floating Nav & Premiere Masthead
-  setText("nav-monogram", couple.monogram);
-  setText("nav-names", coupleShort);
-  setText("premiere-date", ctx.primaryEvent.dateSolar);
-
-  // Hero Modern Editorial
-  setText("hero-mobile-monogram", couple.monogram);
-  setText("hero-mobile-date", ctx.primaryEvent.dateSolar);
-  setText("hero-eyebrow", couple.heroEyebrow);
-  setText("hero-guest-lead", ctx.inviteLead);
-  setText("hero-guest-name", ctx.guestName);
+  setText("hero-eyebrow", couple.heroEyebrow.toUpperCase());
+  setText("hero-date", ctx.primaryEvent.dateSolar);
   setText("hero-groom-name", couple.groom.shortName);
   setText("hero-bride-name", couple.bride.shortName);
-  setText("hero-subtitle-tag", ctx.ceremonySubtitle);
-  setText("hero-quote", couple.heroQuote);
-  setText("hero-date-solar", ctx.primaryEvent.dateSolar);
-  setText("hero-date-lunar", ctx.primaryEvent.dateLunar);
 
-  document.getElementById("hero-main-img")?.setAttribute("src", photos.heroMain);
+  setText("hero-guest-lead", ctx.inviteLead.toUpperCase());
+  setText("hero-guest-name", ctx.guestName);
+  const subtitleText =
+    ctx.isFiltered && ctx.invitedEvents.length === 1
+      ? `Trân trọng kính mời bạn tới dự ${ctx.invitedEvents[0].title} và chung vui cùng gia đình.`
+      : "Đến chung vui cùng gia đình trong ngày trọng đại của hai chúng mình.";
+  setText("hero-subtitle-tag", subtitleText);
 
-  // Song Thân
-  setText("families-intro", families.introText);
-  setText("families-monogram", couple.monogram);
-  setText("fam-groom-title", families.groomSide.title);
+  setText("fam-groom-title", families.groomSide.title.toUpperCase());
   setText("fam-groom-father", families.groomSide.father);
   setText("fam-groom-mother", families.groomSide.mother);
   setText("fam-groom-addr", families.groomSide.address);
 
-  setText("fam-bride-title", families.brideSide.title);
+  setText("fam-bride-title", families.brideSide.title.toUpperCase());
   setText("fam-bride-father", families.brideSide.father);
   setText("fam-bride-mother", families.brideSide.mother);
   setText("fam-bride-addr", families.brideSide.address);
 
-  // Couple Portraits (Việt Phục cố định)
-  setText(
-    "groom-role",
-    couple.groom.birthOrder && couple.groom.birthOrder !== "Chú Rể"
-      ? `Chú Rể · ${couple.groom.birthOrder}`
-      : "Chú Rể"
-  );
-  setText("groom-full-name", couple.groom.fullName);
-  setText("groom-quote", couple.groom.quote);
-  document
-    .getElementById("groom-img-main")
-    ?.setAttribute("src", couple.groom.photoTraditional);
-  document
-    .getElementById("groom-img-modern")
-    ?.setAttribute("src", couple.groom.photoModern);
+  setText("gift-modal-subtitle", WEDDING_CONFIG.giftBox.modalSubtitle);
 
-  setText(
-    "bride-role",
-    couple.bride.birthOrder && couple.bride.birthOrder !== "Cô Dâu"
-      ? `Cô Dâu · ${couple.bride.birthOrder}`
-      : "Cô Dâu"
-  );
-  setText("bride-full-name", couple.bride.fullName);
-  setText("bride-quote", couple.bride.quote);
-  document
-    .getElementById("bride-img-main")
-    ?.setAttribute("src", couple.bride.photoTraditional);
-  document
-    .getElementById("bride-img-modern")
-    ?.setAttribute("src", couple.bride.photoModern);
-
-  // Save The Date
-  document.getElementById("save-date-img")?.setAttribute("src", photos.saveTheDate);
-  setText("save-date-caption", couple.saveDateCaption);
-  setText("cal-month-label", calendar.monthLabel);
-  setText("cal-lunar-label", calendar.lunarMonthLabel);
-
-  // RSVP & Gift
-  document.getElementById("rsvp-img")?.setAttribute("src", photos.rsvpInvite);
-  setText("rsvp-deadline", rsvp.deadlineText);
-  setText("gift-open-btn", giftBox.buttonLabel);
-  setText("gift-modal-subtitle", giftBox.modalSubtitle);
-
-  // Finale (tự động ẩn link công cụ nội bộ khi isDemoData = false!)
-  document.getElementById("finale-img")?.setAttribute("src", photos.finaleBow);
-  setText("finale-thanks", `“${couple.thankYouMessage}”`);
-  setText("finale-signature", coupleShort);
-  setText("finale-date", ctx.primaryEvent.dateSolar);
-  setText("footer-credit", site.footerCredit);
-
-  const demoNote = document.getElementById("finale-demo-note");
-  if (demoNote && !WEDDING_CONFIG.isDemoData) {
-    demoNote.hidden = true;
-  }
+  setText("finale-thanks", couple.thankYouMessage);
+  setText("finale-signature", `${couple.groom.shortName} · ${couple.bride.shortName}`);
 }
 
-function renderEventsSection(ctx) {
-  const bannerEl = document.getElementById("audience-banner");
-  const listEl = document.getElementById("events-list");
-  if (!listEl) return;
+function initSyncedFamilyScreens(ctx) {
+  const ceremonySection = document.getElementById("thoi-gian-dia-diem");
+  const banquetSection = document.getElementById("thong-tin-tiec-cuoi");
+  const ceremonyTop = document.getElementById("ceremony-card-top");
+  const ceremonyFoot = document.getElementById("ceremony-card-foot");
+  const banquetTop = document.getElementById("banquet-card-top");
+  const banquetFoot = document.getElementById("banquet-card-foot");
+  const timelineList = document.getElementById("timeline-list");
+  const tabGroups = Array.from(document.querySelectorAll("[data-side-tabs]"));
 
-  const allowViewAll = Boolean(WEDDING_CONFIG.personalization?.allowViewAllEvents);
-  let showingAllOverride = false;
+  const byId = new Map(ctx.allEvents.map((ev) => [ev.id, ev]));
+  const invitedSet = new Set(ctx.invitedEvents.map((ev) => ev.id));
 
-  const drawCards = (eventsToShow) => {
-    listEl.innerHTML = eventsToShow
-      .map((ev, idx) => {
-        const parts = getEventDateParts(ev);
-        const dayStr = String(parts.day).padStart(2, "0");
-        const monthStr = String(parts.month).padStart(2, "0");
-        const gcalUrl = buildGoogleCalendarUrl(ev);
+  const hasTraiOnly =
+    invitedSet.has("tiec-than-mat-trai") || invitedSet.has("dem-nhac-trai");
+  const hasGaiOnly =
+    invitedSet.has("tiec-than-mat-gai") || invitedSet.has("dem-nhac-gai");
 
-        return `
-          <article class="event-card event-card--${escapeHtml(ev.kind)} reveal" style="--ei: ${idx}" id="event-card-${escapeHtml(
-          ev.id
-        )}">
-            <div class="event-card__grid">
-              <div class="event-card__date-box">
-                <div class="event-card__day-group">
-                  <span class="event-card__day">${dayStr}</span>
-                  <div class="event-card__date-meta">
-                    <span class="event-card__month">${escapeHtml(ev.weekday)} · Th.${monthStr}</span>
-                    <span class="event-card__lunar">${escapeHtml(ev.dateLunar)}</span>
-                  </div>
-                </div>
-                ${
-                  ev.timeDisplay
-                    ? `<span class="event-card__time">${escapeHtml(ev.timeDisplay)}</span>`
-                    : ""
-                }
-              </div>
+  const showSideSwitcher = !ctx.isFiltered || (hasTraiOnly && hasGaiOnly);
+  tabGroups.forEach((group) => {
+    group.hidden = !showSideSwitcher;
+  });
 
-              <div class="event-card__info">
-                <div class="event-card__tags">
-                  <span class="event-tag">${escapeHtml(ev.kindLabel)}</span>
-                </div>
-                <h3 class="event-card__title">${escapeHtml(ev.title)}</h3>
-                <p class="event-card__venue">${escapeHtml(ev.venueName)}</p>
-                <p class="event-card__address">${escapeHtml(ev.address)}</p>
-                ${
-                  ev.description
-                    ? `<p class="event-card__desc">${escapeHtml(ev.description)}</p>`
-                    : ""
-                }
-                <div class="event-card__actions">
-                  <a
-                    href="${escapeHtml(ev.mapUrl)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="event-action-btn event-action-btn--primary"
-                    data-cursor="BẢN ĐỒ"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                    <span>Chỉ đường</span>
-                  </a>
+  let activeSide = hasGaiOnly && !hasTraiOnly ? "gai" : "trai";
 
-                  <a
-                    href="${escapeHtml(gcalUrl)}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="event-action-btn event-action-btn--calendar"
-                    data-cursor="LƯU LỊCH"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <rect x="3" y="4" width="18" height="18" rx="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    <span>Lưu lịch</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    observePhotoReveals(listEl);
-    refreshScrollDriven();
+  const pickCeremony = (side) => {
+    if (ctx.isFiltered) {
+      return (
+        ctx.invitedEvents.find((e) => e.kind === "ceremony") ||
+        ctx.invitedEvents.find((e) => e.kind === "engagement") ||
+        null
+      );
+    }
+    return side === "gai"
+      ? byId.get("nap-tai") || byId.get("thanh-hon")
+      : byId.get("thanh-hon") || byId.get("nap-tai");
   };
 
-  const refreshView = () => {
-    const baseEvents = showingAllOverride ? ctx.allEvents : ctx.invitedEvents;
+  const pickBanquet = (side) => {
+    if (ctx.isFiltered) {
+      return (
+        ctx.invitedEvents.find((e) => e.kind === "banquet") ||
+        ctx.invitedEvents.find((e) => e.kind === "party") ||
+        null
+      );
+    }
+    return side === "gai"
+      ? byId.get("tiec-than-mat-gai")
+      : byId.get("tiec-than-mat-trai");
+  };
 
-    if (bannerEl) {
-      if (ctx.isFiltered) {
-        bannerEl.hidden = false;
-        const safeGuest = escapeHtml(ctx.guestName);
-        if (allowViewAll) {
-          bannerEl.innerHTML = showingAllOverride
-            ? `<span>Đang hiển thị <strong>toàn bộ ${ctx.allEvents.length} sự kiện</strong> của hai bên gia đình.</span>
-               <button type="button" class="audience-banner__toggle" id="toggle-all-events">Quay lại lịch riêng của ${safeGuest}</button>`
-            : `<span>Lịch trình thân mời dành riêng cho <strong>${safeGuest}</strong>.</span>
-               <button type="button" class="audience-banner__toggle" id="toggle-all-events">Xem toàn bộ lịch hai nhà</button>`;
+  const pickTimeline = (side) => {
+    if (ctx.isFiltered) return ctx.invitedEvents;
+    return ctx.allEvents.filter((ev) => ev.side === side || ev.side === "chung");
+  };
 
-          document
-            .getElementById("toggle-all-events")
-            ?.addEventListener("click", () => {
-              showingAllOverride = !showingAllOverride;
-              refreshView();
-            });
-        } else {
-          bannerEl.innerHTML = `<span>Lịch trình hỷ sự dành riêng cho <strong>${safeGuest}</strong> — rất hân hạnh được đón tiếp!</span>`;
-        }
-      } else {
-        bannerEl.hidden = true;
-      }
+  const renderSide = (side) => {
+    activeSide = side;
+    document.querySelectorAll(".story-track[data-side-aware]").forEach((el) => {
+      el.dataset.activeSide = activeSide;
+    });
+
+    tabGroups.forEach((group) => {
+      group.querySelectorAll(".side-tab").forEach((btn) => {
+        const act = btn.dataset.side === activeSide;
+        btn.classList.toggle("is-active", act);
+        btn.setAttribute("aria-selected", String(act));
+      });
+    });
+
+    const cer = pickCeremony(activeSide);
+    if (ceremonySection) ceremonySection.hidden = !cer;
+    if (ceremonyTop && ceremonyFoot && cer) {
+      const p = getEventDateParts(cer);
+      const dayStr = String(p.day).padStart(2, "0");
+      const monthStr = String(p.month).padStart(2, "0");
+      const timeHtml = cer.timeDisplay
+        ? `<span class="ceremony-date-grid__time">${escapeHtml(cer.timeDisplay)}</span>`
+        : "";
+      ceremonyTop.innerHTML = `
+        <h3 class="ceremony-info__title">${escapeHtml(cer.title)}</h3>
+        <div class="ceremony-date-grid">
+          <span class="ceremony-date-grid__day">${dayStr}</span>
+          <div class="ceremony-date-grid__meta">
+            <span>${escapeHtml(cer.weekday.toUpperCase())}</span>
+            <span>THÁNG ${monthStr} · ${p.year}</span>
+            ${timeHtml}
+          </div>
+        </div>
+      `;
+      ceremonyFoot.innerHTML = `
+        <p class="ceremony-info__venue">${escapeHtml(cer.venueName)}</p>
+        <p class="ceremony-info__addr">${escapeHtml(cer.address)}</p>
+        <a href="${escapeHtml(cer.mapUrl)}" target="_blank" rel="noopener noreferrer" class="info-link">
+          Xem đường đi &rarr;
+        </a>
+      `;
     }
 
-    drawCards(baseEvents);
+    const ban = pickBanquet(activeSide);
+    if (banquetSection) banquetSection.hidden = !ban;
+    if (banquetTop && banquetFoot && ban) {
+      const p = getEventDateParts(ban);
+      const dayStr = String(p.day).padStart(2, "0");
+      const monthStr = String(p.month).padStart(2, "0");
+      const hasTime = Boolean(ban.timeDisplay);
+      const fallbackRight = ban.kind === "banquet" ? "Tiệc Thân Mật" : ban.shortTitle;
+      banquetTop.innerHTML = `
+        <div class="banquet-split__left">
+          <p class="banquet-split__weekday">${escapeHtml(ban.weekday.toUpperCase())}</p>
+          <p class="banquet-split__solar">${dayStr}.${monthStr}.${p.year}</p>
+          <p class="banquet-split__lunar">Nhằm ${escapeHtml(ban.dateLunar)}</p>
+        </div>
+        <div class="banquet-split__right${hasTime ? "" : " banquet-split__right--label"}">
+          ${escapeHtml(hasTime ? ban.timeDisplay : fallbackRight)}
+        </div>
+      `;
+      banquetFoot.innerHTML = `
+        <p class="banquet-info__venue">${escapeHtml(ban.venueName)}</p>
+        <p class="banquet-info__addr">${escapeHtml(ban.address)}</p>
+        <a href="${escapeHtml(ban.mapUrl)}" target="_blank" rel="noopener noreferrer" class="info-link">
+          Xem đường đi &rarr;
+        </a>
+      `;
+    }
 
-    const calGrid = document.getElementById("calendar-days");
-    const calLegend = document.getElementById("calendar-legend");
-    const primaryDay = getEventDateParts(ctx.primaryEvent).day;
-    renderMonthlyCalendar(
-      calGrid,
-      baseEvents,
-      (eventId) => {
-        const target = document.getElementById(`event-card-${eventId}`);
-        if (target) {
-          scrollToTarget(target, { duration: 1.1 });
-          target.classList.add("is-highlighted");
-          setTimeout(() => target.classList.remove("is-highlighted"), 2200);
-        }
-      },
-      primaryDay,
-      calLegend
-    );
-    refreshScrollDriven();
+    if (timelineList) {
+      const items = pickTimeline(activeSide);
+      timelineList.innerHTML = items
+        .map((ev, idx) => {
+          const p = getEventDateParts(ev);
+          const ddmm = `${String(p.day).padStart(2, "0")}/${String(p.month).padStart(2, "0")}`;
+          const timeStr = ev.timeDisplay || ddmm;
+          return `
+            <li class="timeline-item" style="--idx: ${idx}">
+              <span class="timeline-item__time">${escapeHtml(timeStr)}</span>
+              <div>
+                <span class="timeline-item__title">${escapeHtml(ev.title)}</span>
+                <span class="timeline-item__meta">${escapeHtml(ddmm)} · ${escapeHtml(ev.venueName)}</span>
+              </div>
+            </li>
+          `;
+        })
+        .join("");
+    }
   };
 
-  refreshView();
+  tabGroups.forEach((group) => {
+    group.addEventListener("click", (e) => {
+      const btn = e.target.closest(".side-tab");
+      if (!btn || !btn.dataset.side) return;
+      renderSide(btn.dataset.side);
+    });
+  });
+
+  renderSide(activeSide);
 }
 
 function bootstrap() {
   const ctx = getGuestContext();
   hydrateStaticCopy(ctx);
-  initTextAnimations();
-  const musicCtrl = createMusicController(document.getElementById("music-toggle"));
 
-  renderEventsSection(ctx);
-  initRollButtons();
+  initSyncedFamilyScreens(ctx);
+
+  const musicCtrl = createMusicController(document.getElementById("music-toggle"));
 
   initPremiere({
     guestContext: ctx,
     onStartMusic: () => musicCtrl.start(),
-    onRevealHero: () => initScrollReveals(),
+    onRevealHero: () => initStorybookScroll(),
   });
 
-  initCountdown(ctx.countdownIso, ctx.countdownLabel);
   initGallery();
   initRsvpAndGift(ctx);
-  initChromeAndParallax();
-  initRingCeremony(ctx.primaryEvent);
-  initFinaleCurtain();
-  initScrollDrivenAnimations();
   initSmoothScroll();
-  initEditorialCursor();
+  initStorybookScroll();
+
+  const backToTopBtn = document.getElementById("back-to-top");
+  if (backToTopBtn) {
+    onUnifiedScroll((scrollY) => {
+      const visible = scrollY > 300;
+      backToTopBtn.classList.toggle("is-visible", visible);
+      backToTopBtn.setAttribute("aria-hidden", String(!visible));
+      backToTopBtn.tabIndex = visible ? 0 : -1;
+    });
+
+    backToTopBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      scrollToTarget(0, { duration: 1.0 });
+    });
+  }
+
+  const giftFab = document.getElementById("gift-fab");
+  const finaleEl = document.getElementById("loi-cam-on");
+  if (giftFab) {
+    if (!ctx.showGiftBox) {
+      giftFab.hidden = true;
+    } else {
+      let finaleInView = false;
+      const syncGiftFab = (scrollY = window.scrollY || window.pageYOffset || 0) => {
+        const vh = window.innerHeight || 800;
+        const docH = document.documentElement.scrollHeight || 0;
+        const nearBottom = docH > vh && scrollY + vh >= docH - 180;
+        const show = finaleInView || nearBottom;
+        giftFab.classList.toggle("is-visible", show);
+        giftFab.setAttribute("aria-hidden", String(!show));
+        giftFab.tabIndex = show ? 0 : -1;
+      };
+
+      if ("IntersectionObserver" in window && finaleEl) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            finaleInView = entries.some((entry) => entry.isIntersecting);
+            syncGiftFab();
+          },
+          { threshold: 0.5 }
+        );
+        io.observe(finaleEl);
+      }
+
+      onUnifiedScroll(syncGiftFab);
+    }
+  }
 }
 
 document.addEventListener("DOMContentLoaded", bootstrap);

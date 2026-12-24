@@ -4,6 +4,7 @@
 
 body.gen-page {
   min-height: 100vh;
+  font-family: var(--font-ui);
 }
 
 .gen-header {
