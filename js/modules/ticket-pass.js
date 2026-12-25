@@ -1,6 +1,6 @@
 import { WEDDING_CONFIG } from "../config/wedding.js?v=v19";
 import { getEventDateParts } from "./calendar.js?v=v19";
-import { escapeHtml, showToast, stripVietnameseAccents } from "./effects.js?v=v18";
+import { escapeHtml, showToast, stripVietnameseAccents } from "./effects.js?v=v20";
 
 const PASS_AVATAR_SRC = "assets/images/gallery/viet-phuc/02-thumb.webp";
 

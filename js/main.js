@@ -4,14 +4,14 @@ import { createMusicController } from "./modules/audio.js?v=v19";
 import { initPremiere } from "./modules/premiere.js?v=v14";
 import { getEventDateParts } from "./modules/calendar.js?v=v19";
 import { initGallery } from "./modules/gallery.js?v=v19";
-import { initStorybookScroll } from "./modules/storybook-scroll.js?v=v18";
-import { initRsvpAndGift } from "./modules/rsvp.js?v=v19";
+import { initStorybookScroll } from "./modules/storybook-scroll.js?v=v20";
+import { initRsvpAndGift } from "./modules/rsvp.js?v=v20";
 import {
   escapeHtml,
   initSmoothScroll,
   onUnifiedScroll,
   scrollToTarget,
-} from "./modules/effects.js?v=v18";
+} from "./modules/effects.js?v=v20";
 
 function setText(id, value) {
   const el = document.getElementById(id);

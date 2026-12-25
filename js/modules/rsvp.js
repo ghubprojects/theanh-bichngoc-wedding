@@ -6,8 +6,8 @@ import {
   launchLacquerSealEffect,
   showToast,
   stripVietnameseAccents,
-} from "./effects.js?v=v18";
-import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=v19";
+} from "./effects.js?v=v20";
+import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=v20";
 
 /**
  * RSVP tối giản dạng thiệp hồi đáp + Popup Quà Mừng Cưới.

@@ -1,15 +1,14 @@
 /**
- * Tiện ích dùng chung & Unified Lenis Scroll Bus:
+ * Tiện ích dùng chung & Native Unified Scroll Bus:
  * - Escape HTML, Copy tương thích Zalo WebView
  * - Hiệu ứng đóng dấu triện son & hạt vàng thếp
- * - Unified Scroll Bus đồng bộ 60-120fps toàn trang
+ * - Unified Scroll Bus đồng bộ theo requestAnimationFrame
  */
 
 let toastTimer = null;
-let lenisInstance = null;
-let unifiedFallbackBound = false;
-let fallbackRafPending = false;
-let fallbackPrevY = 0;
+let unifiedScrollBound = false;
+let scrollRafPending = false;
+let prevScrollY = 0;
 const scrollSubscribers = new Set();
 
 export function onUnifiedScroll(fn) {
@@ -32,19 +31,19 @@ function notifyScrollSubscribers(
   });
 }
 
-function bindUnifiedFallbackListeners() {
-  if (unifiedFallbackBound) return;
-  unifiedFallbackBound = true;
-  fallbackPrevY = window.scrollY || window.pageYOffset || 0;
+function bindUnifiedScrollListeners() {
+  if (unifiedScrollBound) return;
+  unifiedScrollBound = true;
+  prevScrollY = window.scrollY || window.pageYOffset || 0;
 
   const schedule = () => {
-    if (fallbackRafPending) return;
-    fallbackRafPending = true;
+    if (scrollRafPending) return;
+    scrollRafPending = true;
     requestAnimationFrame(() => {
-      fallbackRafPending = false;
+      scrollRafPending = false;
       const y = window.scrollY || window.pageYOffset || 0;
-      const dy = y - fallbackPrevY;
-      fallbackPrevY = y;
+      const dy = y - prevScrollY;
+      prevScrollY = y;
       notifyScrollSubscribers(y, dy);
     });
   };
@@ -56,10 +55,6 @@ function bindUnifiedFallbackListeners() {
 export function scrollToTarget(target, opts = {}) {
   if (target === null || target === undefined) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (lenisInstance && !reduced) {
-    lenisInstance.scrollTo(target, { duration: 1.05, ...opts });
-    return;
-  }
 
   if (typeof target === "number") {
     window.scrollTo({ top: target, behavior: reduced ? "auto" : "smooth" });
@@ -211,21 +206,6 @@ export function launchLacquerSealEffect() {
   requestAnimationFrame(tick);
 }
 
-function hasScrollableParent(node) {
-  let el = node;
-  while (el && el !== document.documentElement) {
-    const style = window.getComputedStyle(el);
-    if (
-      (style.overflowY === "auto" || style.overflowY === "scroll") &&
-      el.scrollHeight > el.clientHeight + 1
-    ) {
-      return true;
-    }
-    el = el.parentElement;
-  }
-  return false;
-}
-
 export function initSmoothScroll() {
   document.addEventListener("click", (e) => {
     const anchor = e.target.closest('a[href^="#"]');
@@ -235,73 +215,9 @@ export function initSmoothScroll() {
     const target = document.querySelector(hash);
     if (target) {
       e.preventDefault();
-      scrollToTarget(target, { duration: 1.0 });
+      scrollToTarget(target);
     }
   });
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    bindUnifiedFallbackListeners();
-    return;
-  }
-
-  const isScrollLocked = () =>
-    document.body.classList.contains("premiere-locked") ||
-    Boolean(document.querySelector(".modal-backdrop.is-open, .lightbox.is-open"));
-
-  if (typeof window.Lenis === "function") {
-    const lenis = new window.Lenis({
-      lerp: 0.2,
-      smoothWheel: true,
-      wheelMultiplier: 1.1,
-      syncTouch: false,
-      prevent: (node) => isScrollLocked() || hasScrollableParent(node),
-    });
-    lenisInstance = lenis;
-
-    if (isScrollLocked()) lenis.stop();
-
-    const syncLock = () => {
-      if (isScrollLocked()) lenis.stop();
-      else lenis.start();
-    };
-
-    const observer = new MutationObserver(syncLock);
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["class"],
-      childList: true,
-    });
-    document
-      .querySelectorAll("#lightbox, #gift-modal-backdrop")
-      .forEach((el) =>
-        observer.observe(el, { attributes: true, attributeFilter: ["class"] })
-      );
-
-    let lastNotifiedY = window.scrollY || window.pageYOffset || 0;
-    let needsNotify = true;
-
-    window.addEventListener(
-      "resize",
-      () => {
-        needsNotify = true;
-      },
-      { passive: true }
-    );
-
-    const raf = (time) => {
-      lenis.raf(time);
-      const y = window.scrollY || window.pageYOffset || 0;
-      const dy = y - lastNotifiedY;
-      if (needsNotify || Math.abs(dy) > 0.05) {
-        lastNotifiedY = y;
-        needsNotify = false;
-        notifyScrollSubscribers(y, dy);
-      }
-      requestAnimationFrame(raf);
-    };
-    requestAnimationFrame(raf);
-    return;
-  }
-
-  bindUnifiedFallbackListeners();
+  bindUnifiedScrollListeners();
 }

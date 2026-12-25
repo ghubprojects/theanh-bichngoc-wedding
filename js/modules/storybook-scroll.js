@@ -1,4 +1,4 @@
-import { onUnifiedScroll } from "./effects.js?v=v18";
+import { onUnifiedScroll } from "./effects.js?v=v20";
 
 /**
  * Scroll Choreography Engine v15 — Natural 1:1 Scroll + Continuous Viewport Motion
