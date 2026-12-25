@@ -1,10 +1,10 @@
-import { onUnifiedScroll } from "./effects.js?v=v14";
+import { onUnifiedScroll } from "./effects.js?v=v18";
 
 /**
- * Scroll Choreography Engine v14 — Always-Ready Backgrounds + Rich Dwell Choreography
+ * Scroll Choreography Engine v15 — Natural 1:1 Scroll + Continuous Viewport Motion
+ * - Every section scrolls 1:1 with user scroll (zero sticky pinning / scroll-stopping).
  * - Static text & backgrounds remain opacity: 1 from frame 1.
- * - Foreground kirigami subjects animate smoothly across the active dwell (0 -> 1)
- *   so every scroll pixel delivers continuous multi-plane 3D motion.
+ * - Foreground kirigami subjects animate smoothly as each section enters and crosses the viewport.
  */
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const clampSym = (v) => Math.max(-1, Math.min(1, v));
@@ -190,18 +190,15 @@ function renderScrollFrame(scrollYArg, deltaY = 0) {
     tr.dataset.culled = "0";
 
     const p = clamp01((vh - r.top) / Math.max(1, r.height + vh));
-    const isFinale = tr.classList.contains("story-track--finale");
-    const enterSpan = isFinale ? Math.max(1, Math.min(vh, r.height)) : Math.max(1, vh);
+    const enterSpan = Math.max(1, Math.min(vh, r.height));
     const enter = clamp01((vh - r.top) / enterSpan);
-    const span = Math.max(1, r.height - vh);
     const isFlow = tr.classList.contains("story-track--flow");
-    const isSticky = !isFlow && r.height > vh + 12;
     let dwell;
     if (tr.id === "xac-nhan" && replySceneRect) {
       const travel = Math.max(1, Math.min(vh * 0.72, replySceneRect.height * 1.15));
       dwell = clamp01((vh - replySceneRect.top) / travel);
     } else {
-      dwell = isSticky ? clamp01(-r.top / span) : clamp01((p - 0.1) / 0.54);
+      dwell = clamp01((p - 0.08) / 0.56);
     }
     const phase = dwell;
 
@@ -209,7 +206,7 @@ function renderScrollFrame(scrollYArg, deltaY = 0) {
       isFlow ||
       tr.classList.contains("story-track--compact") ||
       tr.classList.contains("story-track--finale");
-    const exit = isNonExiting ? 0 : clamp01((vh - r.bottom) / Math.max(1, vh));
+    const exit = isNonExiting ? 0 : clamp01(-r.top / Math.max(1, r.height));
 
     const d1 = easeOutCubic(clamp01(phase / 0.44));
     const d2 = easeOutCubic(clamp01((phase - 0.16) / 0.46));
@@ -218,13 +215,16 @@ function renderScrollFrame(scrollYArg, deltaY = 0) {
     const s5 = easeOutCubic(clamp01((phase - 0.62) / 0.36));
 
     const walk = easeInOutQuad(clamp01(phase / 0.92));
-    const step = Math.sin(phase * Math.PI * 10);
-    const step2 = Math.sin(phase * Math.PI * 10 - 1.25);
-    const sway = Math.sin(phase * Math.PI * 3);
+    const step = Math.sin(phase * Math.PI * 6);
+    const step2 = Math.sin(phase * Math.PI * 6 - 1.25);
+    const sway = Math.sin(phase * Math.PI * 2);
     const arm = easeInOutQuad(clamp01(phase / 0.62));
     const squeeze = easeOutCubic(clamp01((phase - 0.64) / 0.3));
     const clasp = arm >= 0.97 ? 1 : 0;
-    const bow = easeInOutQuad(clamp01((phase - 0.12) / 0.72));
+    const isFinale = tr.classList.contains("story-track--finale");
+    const bow = isFinale
+      ? easeInOutQuad(clamp01((enter - 0.28) / 0.66))
+      : easeInOutQuad(clamp01((phase - 0.12) / 0.72));
 
     setTrackVars(tr, {
       p,

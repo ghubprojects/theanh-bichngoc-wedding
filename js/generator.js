@@ -1,6 +1,6 @@
 import { WEDDING_CONFIG } from "./config/wedding.js?v=v14";
 import { parseUrlTime } from "./modules/personalization.js?v=v14";
-import { copyToClipboard, escapeHtml, showToast } from "./modules/effects.js?v=v14";
+import { copyToClipboard, escapeHtml, showToast } from "./modules/effects.js?v=v18";
 
 function formatVietnameseList(items) {
   if (items.length === 0) return "";

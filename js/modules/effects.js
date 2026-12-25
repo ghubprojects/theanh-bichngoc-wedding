@@ -250,9 +250,10 @@ export function initSmoothScroll() {
 
   if (typeof window.Lenis === "function") {
     const lenis = new window.Lenis({
-      lerp: 0.09,
+      lerp: 0.2,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1.1,
+      syncTouch: false,
       prevent: (node) => isScrollLocked() || hasScrollableParent(node),
     });
     lenisInstance = lenis;

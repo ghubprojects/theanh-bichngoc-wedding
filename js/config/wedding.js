@@ -373,7 +373,7 @@ export const WEDDING_CONFIG = {
 
   music: {
     enabled: true,
-    useCustomMp3: false,
+    useCustomMp3: true,
     mp3Path: "assets/audio/bgm.mp3",
     volume: 0.45,
     trackLabel: "Bật nhạc",

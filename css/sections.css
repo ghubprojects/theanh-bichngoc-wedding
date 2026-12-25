@@ -261,15 +261,6 @@ html.skip-premiere .premiere-overlay {
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.open svg {
-  flex: 0 0 auto;
-  width: 1.43em;
-  stroke: currentColor;
-  stroke-width: 1.36;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .open:focus-visible { outline-color: var(--ink-on-wine); }
 .open:hover {
   color: #67182b;
@@ -784,7 +775,7 @@ html.skip-premiere .premiere-overlay {
 
 .story-track {
   position: relative;
-  min-height: 172svh;
+  min-height: 0;
   --p: 0;
   --enter: 0;
   --dwell: 0;
@@ -811,7 +802,7 @@ html.skip-premiere .premiere-overlay {
 }
 
 .story-track--hero {
-  min-height: 128svh;
+  min-height: 0;
   --enter: 1;
   --act: 1;
   --d1: 1;
@@ -826,25 +817,17 @@ html.skip-premiere .premiere-overlay {
 }
 
 .story-track--compact {
-  min-height: 118svh;
+  min-height: 0;
 }
 
 .story-track--flow {
   position: relative;
-  z-index: 2;
   min-height: auto;
   overflow: visible;
 }
 
-#xac-nhan > .story-card {
-  box-shadow:
-    0 20px 36px -10px rgba(76, 17, 29, 0.28),
-    0 4px 10px rgba(102, 58, 44, 0.16);
-}
-
 .story-track--finale {
   position: relative;
-  z-index: 1;
   min-height: 602px;
   height: min(100svh, 980px);
 }
@@ -856,8 +839,8 @@ html.skip-premiere .premiere-overlay {
 }
 
 .story-card {
-  position: sticky;
-  top: 0;
+  position: relative;
+  top: auto;
   width: 100%;
   height: min(100svh, 980px);
   min-height: 602px;
@@ -887,12 +870,6 @@ html.skip-premiere .premiere-overlay {
     border-right: 0;
     box-shadow: none;
   }
-
-  #xac-nhan > .story-card {
-    box-shadow:
-      0 18px 32px -10px rgba(76, 17, 29, 0.24),
-      0 3px 8px rgba(102, 58, 44, 0.12);
-  }
 }
 
 /* ==========================================================================
@@ -900,8 +877,8 @@ html.skip-premiere .premiere-overlay {
    ========================================================================== */
 
 .story-card--hero {
-  position: sticky;
-  top: 0;
+  position: relative;
+  top: auto;
 }
 
 .hero-meta {
@@ -954,7 +931,6 @@ html.skip-premiere .premiere-overlay {
   object-position: 50% 30%;
   box-shadow: 0 0 0 1px var(--line-faint);
   background: var(--cream);
-  clip-path: inset(calc(var(--exit) * 34%) 0 0 0);
 }
 
 .hero-joinery {
@@ -996,20 +972,6 @@ html.skip-premiere .premiere-overlay {
 .hero-names span + span {
   margin-top: 0.069em;
   margin-left: 12.3%;
-}
-
-.hero-scroll-hint {
-  position: absolute;
-  z-index: 4;
-  left: 8%;
-  right: 8%;
-  bottom: 2.6%;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: clamp(0.9rem, 3.6cqw, 1.02rem);
-  letter-spacing: 0.06em;
-  color: var(--ink-soft);
-  opacity: calc(1 - var(--exit) * 1.4);
 }
 
 /* ==========================================================================
@@ -2856,23 +2818,20 @@ html.skip-premiere .premiere-overlay {
 }
 
 /* ==========================================================================
-   09. LỜI CẢM ƠN (#loi-cam-on) — CURTAIN REVEAL + STATIC BOWING COUPLE
+   09. LỜI CẢM ƠN (#loi-cam-on) — 1:1 SCROLL + STEP UNFOLD & BOWING COUPLE
    ========================================================================== */
 
 .thanks-curtain {
   position: absolute;
   inset: 0;
-  transform: translate3d(0, calc((1 - var(--enter)) * -36cqh), 0);
-  will-change: transform;
 }
 
 .thanks-heading {
   position: absolute;
   inset: 9.5% 6% auto;
   text-align: center;
-  --thanks-head-p: clamp(0, calc((var(--enter) - 0.24) / 0.56), 1);
-  opacity: calc(0.18 + var(--thanks-head-p) * 0.82);
-  transform: translate3d(0, calc((1 - var(--thanks-head-p)) * 18px), 0);
+  opacity: 1;
+  transform: none;
 }
 
 .thanks-heading .story-title {
@@ -2903,6 +2862,8 @@ html.skip-premiere .premiere-overlay {
   inset: 38% 8% 22%;
   pointer-events: none;
   isolation: isolate;
+  perspective: max(420px, 110cqw);
+  perspective-origin: 50% 85%;
 }
 
 .thanks-stage img {
@@ -2911,13 +2872,16 @@ html.skip-premiere .premiere-overlay {
 }
 
 .thanks-step {
+  --thanks-step-p: clamp(0, calc((var(--enter) - 0.08) / 0.62), 1);
   bottom: 0;
   width: 100%;
   height: auto;
   transform-origin: center bottom;
   filter: var(--art-tone) drop-shadow(1px 4px 3px var(--paper-shadow-soft));
   opacity: 1;
-  transform: none;
+  transform:
+    translate3d(0, calc((1 - var(--thanks-step-p)) * 10px), 0)
+    rotateX(calc((1 - var(--thanks-step-p)) * -24deg));
 }
 
 .thanks-figures {
@@ -2927,7 +2891,10 @@ html.skip-premiere .premiere-overlay {
   transform-origin: 50% 100%;
   filter: var(--art-tone) drop-shadow(2px 4px 2.8px var(--paper-shadow-soft));
   opacity: 1;
-  transform: none;
+  transform:
+    translate3d(0, calc((1 - var(--bow)) * -6px), 0)
+    rotateX(calc((1 - var(--bow)) * -14deg))
+    scaleY(calc(1 + (1 - var(--bow)) * 0.06));
 }
 
 .thanks-signature {
@@ -2939,9 +2906,8 @@ html.skip-premiere .premiere-overlay {
   font-weight: 400;
   line-height: 1.14;
   text-align: center;
-  --thanks-sig-p: clamp(0, calc((var(--enter) - 0.44) / 0.46), 1);
-  opacity: calc(0.12 + var(--thanks-sig-p) * 0.88);
-  transform: translate3d(0, calc((1 - var(--thanks-sig-p)) * 14px), 0);
+  opacity: 1;
+  transform: none;
 }
 
 /* ==========================================================================
@@ -3177,9 +3143,8 @@ html.skip-premiere .premiere-overlay {
     transition: none;
   }
 
-  .thanks-curtain,
-  .thanks-heading,
-  .thanks-signature {
+  .thanks-step,
+  .thanks-figures {
     transform: none;
     opacity: 1;
   }

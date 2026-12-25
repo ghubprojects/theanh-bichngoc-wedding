@@ -4,14 +4,14 @@ import { createMusicController } from "./modules/audio.js?v=v14";
 import { initPremiere } from "./modules/premiere.js?v=v14";
 import { getEventDateParts } from "./modules/calendar.js?v=v14";
 import { initGallery } from "./modules/gallery.js?v=v14";
-import { initStorybookScroll } from "./modules/storybook-scroll.js?v=v14";
-import { initRsvpAndGift } from "./modules/rsvp.js?v=v14";
+import { initStorybookScroll } from "./modules/storybook-scroll.js?v=v18";
+import { initRsvpAndGift } from "./modules/rsvp.js?v=v18";
 import {
   escapeHtml,
   initSmoothScroll,
   onUnifiedScroll,
   scrollToTarget,
-} from "./modules/effects.js?v=v14";
+} from "./modules/effects.js?v=v18";
 
 function setText(id, value) {
   const el = document.getElementById(id);
@@ -250,32 +250,27 @@ function bootstrap() {
   }
 
   const giftFab = document.getElementById("gift-fab");
+  const rsvpEl = document.getElementById("xac-nhan");
   const finaleEl = document.getElementById("loi-cam-on");
   if (giftFab) {
     if (!ctx.showGiftBox) {
       giftFab.hidden = true;
     } else {
-      let finaleInView = false;
+      const giftSections = [rsvpEl, finaleEl].filter(Boolean);
       const syncGiftFab = (scrollY = window.scrollY || window.pageYOffset || 0) => {
         const vh = window.innerHeight || 800;
         const docH = document.documentElement.scrollHeight || 0;
         const nearBottom = docH > vh && scrollY + vh >= docH - 180;
-        const show = finaleInView || nearBottom;
+        const inGiftZone = giftSections.some((el) => {
+          if (el.hidden) return false;
+          const rect = el.getBoundingClientRect();
+          return rect.top <= vh * 0.65 && rect.bottom >= vh * 0.15;
+        });
+        const show = inGiftZone || nearBottom;
         giftFab.classList.toggle("is-visible", show);
         giftFab.setAttribute("aria-hidden", String(!show));
         giftFab.tabIndex = show ? 0 : -1;
       };
-
-      if ("IntersectionObserver" in window && finaleEl) {
-        const io = new IntersectionObserver(
-          (entries) => {
-            finaleInView = entries.some((entry) => entry.isIntersecting);
-            syncGiftFab();
-          },
-          { threshold: 0.5 }
-        );
-        io.observe(finaleEl);
-      }
 
       onUnifiedScroll(syncGiftFab);
     }
