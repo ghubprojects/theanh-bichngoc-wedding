@@ -1,11 +1,11 @@
-import { WEDDING_CONFIG } from "./config/wedding.js?v=v14";
-import { getGuestContext } from "./modules/personalization.js?v=v14";
-import { createMusicController } from "./modules/audio.js?v=v14";
+import { WEDDING_CONFIG } from "./config/wedding.js?v=v19";
+import { getGuestContext } from "./modules/personalization.js?v=v19";
+import { createMusicController } from "./modules/audio.js?v=v19";
 import { initPremiere } from "./modules/premiere.js?v=v14";
-import { getEventDateParts } from "./modules/calendar.js?v=v14";
-import { initGallery } from "./modules/gallery.js?v=v14";
+import { getEventDateParts } from "./modules/calendar.js?v=v19";
+import { initGallery } from "./modules/gallery.js?v=v19";
 import { initStorybookScroll } from "./modules/storybook-scroll.js?v=v18";
-import { initRsvpAndGift } from "./modules/rsvp.js?v=v18";
+import { initRsvpAndGift } from "./modules/rsvp.js?v=v19";
 import {
   escapeHtml,
   initSmoothScroll,

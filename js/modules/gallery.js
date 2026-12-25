@@ -1,4 +1,4 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=v14";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v19";
 import { GALLERY_MANIFEST } from "../config/gallery-manifest.js?v=v14";
 
 const CHAPTER_ORDER = ["viet-phuc", "do-co-dien", "tinh-khoi"];

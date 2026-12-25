@@ -1,5 +1,5 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=v14";
-import { getEventDateParts } from "./calendar.js?v=v14";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v19";
+import { getEventDateParts } from "./calendar.js?v=v19";
 import {
   copyToClipboard,
   escapeHtml,
@@ -7,7 +7,7 @@ import {
   showToast,
   stripVietnameseAccents,
 } from "./effects.js?v=v18";
-import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=v18";
+import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=v19";
 
 /**
  * RSVP tối giản dạng thiệp hồi đáp + Popup Quà Mừng Cưới.
