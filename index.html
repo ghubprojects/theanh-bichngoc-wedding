@@ -35,12 +35,12 @@
   />
 
   <link rel="preload" as="font" type="font/otf" href="assets/fonts/svn-bonvoyage.otf?v=v14" crossorigin />
-  <link rel="preload" as="image" href="assets/template/giay-soi-nga.webp?v=v14" />
-  <link rel="preload" as="image" href="assets/template/giay-soi-do-ruou.webp?v=v14" />
+  <link rel="preload" as="image" href="assets/template/toned/giay-soi-nga-570.webp?v=v21" />
+  <link rel="preload" as="image" href="assets/template/toned/giay-soi-do-ruou-570.webp?v=v21" />
 
-  <link rel="stylesheet" href="css/tokens.css?v=v14" />
-  <link rel="stylesheet" href="css/base.css?v=v20" />
-  <link rel="stylesheet" href="css/sections.css?v=v17" />
+  <link rel="stylesheet" href="css/tokens.css?v=v21" />
+  <link rel="stylesheet" href="css/base.css?v=v21" />
+  <link rel="stylesheet" href="css/sections.css?v=v21" />
   <script>
     if (new URLSearchParams(window.location.search).get("open") === "1") {
       document.documentElement.classList.add("skip-premiere");
@@ -48,28 +48,6 @@
   </script>
 </head>
 <body class="premiere-locked">
-  <div class="grain-overlay" aria-hidden="true"></div>
-
-  <!-- Bộ lọc SVG chuẩn sắc giấy cotton & mực son từ thiệp mẫu -->
-  <svg class="paper-filters" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <filter id="paper-tone-ivory" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values=".94 .06 0 0 0  0 1.30 -.30 0 0  .02 .68 .30 0 0  0 0 0 1 0" />
-      </filter>
-      <filter id="paper-tone-wine" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values=".99 .01 0 0 0  -.045 1.215 -.17 0 0  -.035 .70 .335 0 0  0 0 0 1 0" />
-      </filter>
-      <filter id="ceremony-tone-couple" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values=".91 .09 0 0 0  -.018 1.218 -.2 0 0  .015 .71 .275 0 0  0 0 0 1 0" />
-      </filter>
-      <filter id="ceremony-tone-road" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values=".62 .38 0 0 0  -.095 1.443 -.31 0 0  -.085 .945 .14 0 0  0 0 0 1 0" />
-      </filter>
-      <filter id="ceremony-tone-cream" color-interpolation-filters="sRGB">
-        <feColorMatrix type="matrix" values=".88 .12 0 0 0  0 1.23 -.23 0 0  .06 .63 .31 0 0  0 0 0 1 0" />
-      </filter>
-    </defs>
-  </svg>
 
   <!-- Cụm icon nổi góc dưới phải: Mừng cưới (chỉ hiện cuối trang), Về đầu thiệp & Nhạc nền -->
   <div class="floating-controls" aria-label="Điều khiển nhanh">
@@ -133,7 +111,7 @@
           <div class="paper-hinge">
             <div class="paper-lid">
               <div class="lid-face lid-outside" aria-hidden="true">
-                <img class="cover-eave" src="assets/template/mai-hien-cham-go.webp?v=v14" alt="" fetchpriority="high" />
+                <img class="cover-eave" src="assets/template/toned/mai-hien-cover-gold.webp?v=v21" alt="" width="690" height="460" fetchpriority="high" />
                 <svg class="cover-rule cover-rule-top" viewBox="0 0 160 100" fill="none">
                   <path d="M1 99V12h24V1h134 M7 62V19h12V7h114 M13 13h10v10H13z" />
                 </svg>
@@ -260,19 +238,21 @@
             </figure>
             <img
               class="hero-joinery"
-              data-paper-tone=""
-              src="assets/template/cham-go-goc-phai.webp?v=v14"
+              src="assets/template/toned/cham-go-goc-phai-ivory.webp?v=v21"
               alt=""
-              width="960"
-              height="246"
+              width="480"
+              height="123"
+              decoding="async"
             />
           </div>
 
           <img
             class="hero-engraving"
-            data-paper-tone=""
-            src="assets/template/mai-hien-cham-go.webp?v=v14"
+            src="assets/template/toned/mai-hien-cham-go-hero.webp?v=v21"
             alt=""
+            width="690"
+            height="460"
+            decoding="async"
           />
 
           <h2 class="names hero-names" aria-label="Thế Anh và Bích Ngọc">
@@ -295,33 +275,34 @@
 
           <figure class="porch-art" aria-hidden="true">
             <div class="porch-stage">
-              <img class="porch-road" src="assets/template/loi-moi-bac-giay.webp?v=v14" alt="" />
+              <img class="porch-road" src="assets/template/toned/loi-moi-bac-giay-couple.webp?v=v21" alt="" decoding="async" />
               <div class="porch-lantern-glow"></div>
               <img
                 class="porch-eave"
-                data-paper-tone=""
-                src="assets/template/loi-moi-mai-hien.webp?v=v14"
+                src="assets/template/toned/loi-moi-mai-hien-ivory.webp?v=v21"
                 alt=""
+                decoding="async"
               />
               <div class="porch-door-light"></div>
               <div class="porch-doorway">
-                <img class="porch-jamb porch-jamb-left" src="assets/template/khung-doc.webp?v=v14" alt="" />
-                <img class="porch-jamb porch-jamb-right" src="assets/template/khung-doc.webp?v=v14" alt="" />
-                <img class="porch-lintel" src="assets/template/nguong-cua.webp?v=v14" alt="" />
+                <img class="porch-jamb porch-jamb-left" src="assets/template/toned/khung-doc-couple.webp?v=v21" alt="" decoding="async" />
+                <img class="porch-jamb porch-jamb-right" src="assets/template/toned/khung-doc-couple.webp?v=v21" alt="" decoding="async" />
+                <img class="porch-lintel" src="assets/template/toned/nguong-cua-couple.webp?v=v21" alt="" decoding="async" />
                 <div class="porch-leaf">
-                  <img data-paper-tone="deep" src="assets/template/loi-moi-canh-cua.webp?v=v14" alt="" />
+                  <img src="assets/template/toned/loi-moi-canh-cua-wine.webp?v=v21" alt="" decoding="async" />
                 </div>
               </div>
               <img
                 class="porch-lantern"
-                data-paper-tone="deep"
-                src="assets/template/loi-moi-den-hy.webp?v=v14"
+                src="assets/template/toned/loi-moi-den-hy-wine.webp?v=v21"
                 alt=""
+                decoding="async"
               />
               <img
                 class="porch-couple"
-                src="assets/template/loi-moi-dau-re-chinh-dien.webp?v=v14"
+                src="assets/template/toned/loi-moi-dau-re-chinh-dien-couple.webp?v=v21"
                 alt=""
+                decoding="async"
               />
             </div>
           </figure>
@@ -341,67 +322,76 @@
           </div>
 
           <div class="procession-stage" aria-hidden="true">
-            <img class="procession-bank" src="assets/template/nen-cau-giay.webp?v=v14" alt="" />
-            <div class="procession-road">
-              <img data-paper-tone="deep" src="assets/template/duong-qua-cau-01.webp?v=v14" alt="" />
-              <img data-paper-tone="deep" src="assets/template/duong-qua-cau-02.webp?v=v14" alt="" />
-              <img data-paper-tone="deep" src="assets/template/duong-qua-cau-03.webp?v=v14" alt="" />
-            </div>
+            <img
+              class="procession-bank"
+              src="assets/template/toned/procession-base.webp?v=v21"
+              alt=""
+              width="840"
+              height="579"
+              decoding="async"
+            />
             <img
               class="procession-scenery procession-home procession-home-left"
-              src="assets/template/nha-gai-canh-ruoc.webp?v=v14"
+              src="assets/template/toned/nha-gai-canh-ruoc-cream.webp?v=v21"
               alt=""
               width="560"
               height="415"
+              decoding="async"
             />
             <img
               class="procession-scenery procession-home procession-home-right"
-              src="assets/template/nha-trai-canh-ruoc.webp?v=v14"
+              src="assets/template/toned/nha-trai-canh-ruoc-cream.webp?v=v21"
               alt=""
               width="580"
               height="441"
+              decoding="async"
             />
             <img
               class="procession-scenery procession-trees procession-tree-left"
-              src="assets/template/cau-nha-gai.webp?v=v14"
+              src="assets/template/toned/cau-nha-gai-cream.webp?v=v21"
               alt=""
               width="219"
               height="452"
+              decoding="async"
             />
             <img
               class="procession-scenery procession-trees procession-tree-right"
-              src="assets/template/cau-nha-trai.webp?v=v14"
+              src="assets/template/toned/cau-nha-trai-cream.webp?v=v21"
               alt=""
               width="253"
               height="478"
+              decoding="async"
             />
             <img
               class="procession-scenery procession-bridge"
-              src="assets/template/cau-vom-giay.webp?v=v14"
+              src="assets/template/toned/cau-vom-giay-cream.webp?v=v21"
               alt=""
               width="600"
               height="175"
+              decoding="async"
             />
 
-            <div class="procession-group">
-              <span class="procession-shadow"></span>
-              <img class="carrier carrier-back" src="assets/template/nguoi-ruoc-sau.webp?v=v14" alt="" />
-              <div class="palanquin-group">
-                <img class="palanquin-pole" data-paper-tone="deep" src="assets/template/don-khieng.webp?v=v14" alt="" />
-                <div class="palanquin-cabin">
-                  <img
-                    class="palanquin"
-                    data-paper-tone="deep"
-                    src="assets/template/kieu-qua-cau.webp?v=v14"
-                    alt=""
-                    width="430"
-                    height="480"
-                  />
-                  <img class="palanquin-curtain curtain-left" src="assets/template/rem-kieu-trai.webp?v=v14" alt="" />
-                  <img class="palanquin-curtain curtain-right" src="assets/template/rem-kieu-phai.webp?v=v14" alt="" />
+            <div class="procession-mover">
+              <div class="procession-group">
+                <span class="procession-shadow"></span>
+                <img class="carrier carrier-back" src="assets/template/toned/nguoi-ruoc-sau-cream.webp?v=v21" alt="" decoding="async" />
+                <div class="palanquin-group">
+                  <img class="palanquin-pole" src="assets/template/toned/don-khieng-wine.webp?v=v21" alt="" decoding="async" />
+                  <div class="palanquin-cabin">
+                    <img
+                      class="palanquin"
+                      src="assets/template/toned/kieu-qua-cau-wine.webp?v=v21"
+                      alt=""
+                      width="430"
+                      height="480"
+                      decoding="async"
+                    />
+                    <img class="palanquin-curtain curtain-left" src="assets/template/toned/rem-kieu-trai-cream.webp?v=v21" alt="" decoding="async" />
+                    <img class="palanquin-curtain curtain-right" src="assets/template/toned/rem-kieu-phai-cream.webp?v=v21" alt="" decoding="async" />
+                  </div>
                 </div>
+                <img class="carrier carrier-front" src="assets/template/toned/nguoi-ruoc-truoc-cream.webp?v=v21" alt="" decoding="async" />
               </div>
-              <img class="carrier carrier-front" src="assets/template/nguoi-ruoc-truoc.webp?v=v14" alt="" />
             </div>
           </div>
 
@@ -432,30 +422,43 @@
             <div class="ceremony-date event-when" id="ceremony-card-top"></div>
 
             <div class="ceremony-art event-art" aria-hidden="true">
-              <svg class="event-eave" viewBox="0 0 209 647" width="209" height="647">
-                <image href="assets/template/mai-hien.webp?v=v14" width="209" height="647" filter="url(#ceremony-tone-cream)" />
-              </svg>
-              <svg class="event-road ceremony-road" viewBox="0 0 670 156" width="670" height="156" preserveAspectRatio="none">
-                <image href="assets/template/duong-ruoc.webp?v=v14" width="670" height="156" filter="url(#ceremony-tone-road)" />
-              </svg>
+              <img
+                class="event-eave"
+                src="assets/template/toned/mai-hien-cream.webp?v=v21"
+                width="209"
+                height="647"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                class="event-road ceremony-road"
+                src="assets/template/toned/duong-ruoc-road.webp?v=v21"
+                width="670"
+                height="156"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
               <div class="event-couple">
-                <svg class="event-veil" viewBox="0 0 534 456" width="534" height="456">
-                  <image href="assets/template/voan.webp?v=v14" width="534" height="456" filter="url(#ceremony-tone-cream)" />
-                </svg>
-                <svg class="event-figures" viewBox="0 0 631 565" width="631" height="565">
-                  <defs>
-                    <filter id="ceremony-sleeve-feather" x="-10%" y="-10%" width="120%" height="120%">
-                      <feGaussianBlur stdDeviation="4" />
-                    </filter>
-                    <mask id="ceremony-sleeve-mask" maskUnits="userSpaceOnUse" x="208" y="145" width="100" height="228">
-                      <path fill="white" filter="url(#ceremony-sleeve-feather)" d="M226 160 Q249 148 268 158 Q286 171 283 197 L280 254 L288 344 Q284 361 253 358 L226 322 L218 262 L219 193 Z" />
-                    </mask>
-                  </defs>
-                  <g filter="url(#ceremony-tone-couple)">
-                    <image href="assets/template/cap-doi.webp?v=v14" width="631" height="565" />
-                    <image href="assets/template/tay-ao-co-dau.webp?v=v14" x="208" y="145" width="100" height="228" mask="url(#ceremony-sleeve-mask)" />
-                  </g>
-                </svg>
+                <img
+                  class="event-veil"
+                  src="assets/template/toned/voan-cream.webp?v=v21"
+                  width="534"
+                  height="456"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <img
+                  class="event-figures"
+                  src="assets/template/toned/cap-doi-couple.webp?v=v21"
+                  width="631"
+                  height="565"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
             </div>
 
@@ -489,23 +492,27 @@
                 alt=""
                 width="1250"
                 height="307"
+                loading="lazy"
+                decoding="async"
               />
               <div class="reception-banquet">
                 <img
                   class="banquet-legs"
-                  data-paper-tone="deep"
-                  src="assets/template/ban-tiec-chan.webp?v=v14"
+                  src="assets/template/toned/ban-tiec-chan-wine.webp?v=v21"
                   alt=""
                   width="383"
                   height="334"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <img
                   class="banquet-tabletop"
-                  data-paper-tone="deep"
-                  src="assets/template/ban-tiec-mat.webp?v=v14"
+                  src="assets/template/toned/ban-tiec-mat-wine.webp?v=v21"
                   alt=""
                   width="880"
                   height="322"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <img
                   class="banquet-card"
@@ -513,6 +520,8 @@
                   alt=""
                   width="430"
                   height="194"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <img
                   class="banquet-setting banquet-setting-left"
@@ -520,6 +529,8 @@
                   alt=""
                   width="430"
                   height="226"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <img
                   class="banquet-setting banquet-setting-right"
@@ -527,6 +538,8 @@
                   alt=""
                   width="430"
                   height="217"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
             </div>
@@ -558,16 +571,16 @@
 
           <div class="schedule-art" aria-hidden="true">
             <div class="schedule-arm schedule-bride">
-              <img class="reach-paper reach-bride" data-paper-tone="" src="assets/template/tay-dau.webp?v=v14" alt="" />
-              <img class="sleeve-paper sleeve-bride" data-paper-tone="" src="assets/template/ao-dau.webp?v=v14" alt="" />
+              <img class="reach-paper reach-bride" src="assets/template/toned/tay-dau-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
+              <img class="sleeve-paper sleeve-bride" src="assets/template/toned/ao-dau-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
             </div>
             <div class="schedule-arm schedule-groom">
-              <img class="reach-paper reach-groom" data-paper-tone="" src="assets/template/tay-re.webp?v=v14" alt="" />
-              <img class="sleeve-paper sleeve-groom" data-paper-tone="deep" src="assets/template/ao-re.webp?v=v14" alt="" />
+              <img class="reach-paper reach-groom" src="assets/template/toned/tay-re-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
+              <img class="sleeve-paper sleeve-groom" src="assets/template/toned/ao-re-wine.webp?v=v21" alt="" loading="lazy" decoding="async" />
             </div>
-            <img class="clasp-paper clasp-main" data-paper-tone="" src="assets/template/nam-tay.webp?v=v14" alt="" />
-            <img class="clasp-paper clasp-in-cuff clasp-in-groom-cuff" data-paper-tone="" src="assets/template/nam-tay.webp?v=v14" alt="" />
-            <img class="clasp-paper clasp-in-cuff clasp-in-bride-cuff" data-paper-tone="" src="assets/template/nam-tay.webp?v=v14" alt="" />
+            <img class="clasp-paper clasp-main" src="assets/template/toned/nam-tay-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
+            <img class="clasp-paper clasp-in-cuff clasp-in-groom-cuff" src="assets/template/toned/nam-tay-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
+            <img class="clasp-paper clasp-in-cuff clasp-in-bride-cuff" src="assets/template/toned/nam-tay-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
           </div>
         </article>
       </section>
@@ -684,54 +697,63 @@
               <div class="reply-house">
                 <img
                   class="reply-eave"
-                  data-paper-tone=""
-                  src="assets/template/eave-paper.webp?v=v14"
+                  src="assets/template/toned/eave-paper-ivory.webp?v=v21"
                   alt=""
                   width="636"
                   height="1050"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div class="reply-lantern">
                   <img
                     class="reply-lantern-paper"
-                    data-paper-tone="deep"
-                    src="assets/template/den-long-do.webp?v=v14"
+                    src="assets/template/toned/den-long-do-wine.webp?v=v21"
                     alt=""
                     width="440"
                     height="860"
+                    loading="lazy"
+                    decoding="async"
                   />
-                  <img class="reply-lantern-hy" src="assets/template/song-hy.svg?v=v14" alt="" />
+                  <img class="reply-lantern-hy" src="assets/template/song-hy.svg?v=v14" alt="" loading="lazy" decoding="async" />
                 </div>
               </div>
               <div class="reply-ground">
                 <img
                   class="reply-road"
-                  src="assets/template/hoi-dap-loi-giay.webp?v=v14"
+                  src="assets/template/toned/hoi-dap-loi-giay-road.webp?v=v21"
                   alt=""
                   width="1100"
                   height="157"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <img
                   class="reply-porch-step"
-                  data-paper-tone=""
-                  src="assets/template/bac-hien-hoi-dap.webp?v=v14"
+                  src="assets/template/toned/bac-hien-hoi-dap-ivory.webp?v=v21"
                   alt=""
                   width="893"
                   height="117"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
               <img
                 class="reply-figures reply-guests"
-                src="assets/template/hoi-dap-khach.webp?v=v14"
+                src="assets/template/toned/hoi-dap-khach-couple.webp?v=v21"
                 alt=""
                 width="431"
                 height="686"
+                loading="lazy"
+                decoding="async"
               />
               <img
                 class="reply-figures reply-couple"
-                src="assets/template/hoi-dap-dau-re.webp?v=v14"
+                src="assets/template/toned/hoi-dap-dau-re-couple.webp?v=v21"
                 alt=""
                 width="587"
                 height="672"
+                loading="lazy"
+                decoding="async"
               />
             </div>
           </div>
@@ -753,19 +775,21 @@
             <figure class="thanks-stage" aria-hidden="true">
               <img
                 class="thanks-step"
-                data-paper-tone=""
-                src="assets/template/bac-them.webp?v=v14"
+                src="assets/template/toned/bac-them-ivory.webp?v=v21"
                 width="908"
                 height="467"
                 alt=""
+                loading="lazy"
+                decoding="async"
               />
               <img
                 class="thanks-figures"
-                data-paper-tone=""
-                src="assets/template/co-dau-chu-re-cui-chao.webp?v=v14"
+                src="assets/template/toned/co-dau-chu-re-cui-chao-ivory.webp?v=v21"
                 width="830"
                 height="952"
                 alt=""
+                loading="lazy"
+                decoding="async"
               />
             </figure>
 
@@ -862,6 +886,6 @@
   <canvas class="seal-particles-canvas" id="seal-particles-canvas" aria-hidden="true"></canvas>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/main.js?v=v20"></script>
+  <script type="module" src="js/main.js?v=v21"></script>
 </body>
 </html>

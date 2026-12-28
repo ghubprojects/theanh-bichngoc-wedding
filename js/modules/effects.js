@@ -49,7 +49,6 @@ function bindUnifiedScrollListeners() {
   };
 
   window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule, { passive: true });
 }
 
 export function scrollToTarget(target, opts = {}) {
@@ -132,8 +131,12 @@ export function launchLacquerSealEffect() {
   const canvas = document.getElementById("seal-particles-canvas");
   if (!canvas) return;
 
+  canvas.classList.add("is-active");
   const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+  if (!ctx) {
+    canvas.classList.remove("is-active");
+    return;
+  }
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const vw = window.innerWidth || 390;
@@ -200,6 +203,7 @@ export function launchLacquerSealEffect() {
       requestAnimationFrame(tick);
     } else {
       ctx.clearRect(0, 0, vw, vh);
+      canvas.classList.remove("is-active");
     }
   };
 

@@ -1,13 +1,13 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=v19";
-import { getEventDateParts } from "./calendar.js?v=v19";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v21";
+import { getEventDateParts } from "./calendar.js?v=v21";
 import {
   copyToClipboard,
   escapeHtml,
   launchLacquerSealEffect,
   showToast,
   stripVietnameseAccents,
-} from "./effects.js?v=v20";
-import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=v20";
+} from "./effects.js?v=v21";
+import { downloadWeddingPassPng, renderWeddingPass } from "./ticket-pass.js?v=v21";
 
 /**
  * RSVP tối giản dạng thiệp hồi đáp + Popup Quà Mừng Cưới.

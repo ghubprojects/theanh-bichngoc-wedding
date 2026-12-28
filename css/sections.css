@@ -95,9 +95,11 @@ html.skip-premiere .premiere-overlay {
 
 .music-fab__bars span {
   width: 2px;
-  height: 5px;
+  height: 12px;
   background: currentColor;
   border-radius: 1px;
+  transform-origin: center bottom;
+  transform: scaleY(0.35);
 }
 
 .music-fab.is-playing {
@@ -112,8 +114,8 @@ html.skip-premiere .premiere-overlay {
 .music-fab.is-playing .music-fab__bars span:nth-child(3) { animation: eqBar 0.8s ease-in-out 0.24s infinite; }
 
 @keyframes eqBar {
-  0%, 100% { height: 4px; }
-  50% { height: 12px; }
+  0%, 100% { transform: scaleY(0.34); }
+  50% { transform: scaleY(1); }
 }
 
 /* ==========================================================================
@@ -433,8 +435,6 @@ html.skip-premiere .premiere-overlay {
   bottom: 5.8%;
   width: 53%;
   height: auto;
-  filter: brightness(0) saturate(100%) invert(77%) sepia(30%) saturate(630%) hue-rotate(329deg) brightness(107%) contrast(86%);
-  mask-image: linear-gradient(#000 77%, transparent 100%);
 }
 
 .cover-rule {
@@ -496,10 +496,9 @@ html.skip-premiere .premiere-overlay {
   right: 4%;
   --floor-reach: max(0px, calc(var(--sheet-length) * cos(calc(var(--camera-angle) + var(--leaf-angle)))));
   top: 61.6cqh;
-  height: 4.5cqh;
+  height: 5.2cqh;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #5b2b3d37, transparent 72%);
-  filter: blur(4px);
+  background: radial-gradient(ellipse, #5b2b3d34 0%, #5b2b3d16 44%, transparent 78%);
   transform: translateY(calc(var(--spine-y) - 63.2cqh + var(--floor-reach)));
 }
 
@@ -776,44 +775,26 @@ html.skip-premiere .premiere-overlay {
 .story-track {
   position: relative;
   min-height: 0;
-  --p: 0;
   --enter: 0;
-  --dwell: 0;
   --exit: 0;
-  --act: 0;
   --d1: 0;
   --d2: 0;
   --d3: 0;
-  --s1: 0;
-  --s2: 0;
-  --s3: 0;
-  --s4: 0;
-  --s5: 0;
   --arm: 0;
   --sway: 0;
   --squeeze: 0;
   --step: 0;
   --step2: 0;
   --walk: 0;
-  --clasp: 0;
   --bow: 0;
-  --unfold: 0;
-  --flap: 0;
 }
 
 .story-track--hero {
   min-height: 0;
   --enter: 1;
-  --act: 1;
   --d1: 1;
   --d2: 1;
   --d3: 1;
-  --s1: 1;
-  --s2: 1;
-  --s3: 1;
-  --s4: 1;
-  --s5: 1;
-  --unfold: 1;
 }
 
 .story-track--compact {
@@ -953,8 +934,7 @@ html.skip-premiere .premiere-overlay {
   bottom: 3.05%;
   left: 0;
   opacity: calc(var(--engraving-opacity) * (1 - var(--exit) * 0.65));
-  mix-blend-mode: multiply;
-  mask-image: linear-gradient(#000 77%, transparent 100%);
+  pointer-events: none;
   transform: translate3d(calc(var(--exit) * -10cqw), calc(var(--exit) * 10px), 0);
 }
 
@@ -1051,7 +1031,7 @@ html.skip-premiere .premiere-overlay {
   width: 101%;
   height: 26.5%;
   transform-origin: left bottom;
-  filter: url(#ceremony-tone-couple) drop-shadow(1px 4px 3px var(--paper-shadow-soft));
+  filter: drop-shadow(1px 4px 3px var(--paper-shadow-soft));
   opacity: 1;
   clip-path: none;
   transform: perspective(680px) rotateX(calc((1 - var(--enter)) * 12deg));
@@ -1064,7 +1044,7 @@ html.skip-premiere .premiere-overlay {
   width: 47.4%;
   height: 38%;
   transform-origin: right bottom;
-  filter: var(--art-tone) drop-shadow(0 3px 3px var(--paper-shadow-soft));
+  filter: drop-shadow(0 3px 3px var(--paper-shadow-soft));
   opacity: 1;
   transform: translate3d(calc((1 - var(--enter)) * 10px), calc((1 - var(--d1)) * -8px), 0);
 }
@@ -1087,7 +1067,6 @@ html.skip-premiere .premiere-overlay {
 .porch-lintel {
   position: absolute;
   object-fit: fill;
-  filter: url(#ceremony-tone-couple);
 }
 
 .porch-jamb { top: 0; bottom: 0; width: 7%; height: 100%; }
@@ -1108,7 +1087,6 @@ html.skip-premiere .premiere-overlay {
   height: 100%;
   object-fit: fill;
   transform: translateZ(1px);
-  filter: var(--art-tone) drop-shadow(1px 1px 1px var(--paper-shadow-soft));
 }
 
 .porch-leaf:after {
@@ -1129,11 +1107,11 @@ html.skip-premiere .premiere-overlay {
   object-fit: contain;
   object-position: center top;
   transform-origin: top center;
-  filter: var(--art-tone) drop-shadow(1px 3px 2px var(--paper-shadow-soft));
+  filter: drop-shadow(1px 3px 2px var(--paper-shadow-soft));
   opacity: 1;
   transform:
     translateY(calc((1 - var(--d1)) * -10px))
-    rotate(calc(var(--sway) * 6.5deg + var(--vel, 0) * -11deg));
+    rotate(calc(var(--sway) * 6.5deg));
 }
 
 .porch-lantern-glow,
@@ -1173,7 +1151,7 @@ html.skip-premiere .premiere-overlay {
   object-fit: contain;
   object-position: right bottom;
   transform-origin: center bottom;
-  filter: url(#ceremony-tone-couple) drop-shadow(1px 2px 1px var(--paper-shadow-soft));
+  filter: drop-shadow(1px 2px 1px var(--paper-shadow-soft));
   opacity: 1;
   transform: translate3d(calc((1 - var(--d2)) * 14cqw), calc((1 - var(--d2)) * 4px), 0) scale(calc(0.92 + var(--d2) * 0.08));
 }
@@ -1252,7 +1230,6 @@ html.skip-premiere .premiere-overlay {
 }
 
 .procession-stage {
-  --procession-ivory: url(#ceremony-tone-cream);
   position: absolute;
   top: 34.8cqh;
   height: 31cqh;
@@ -1260,33 +1237,12 @@ html.skip-premiere .premiere-overlay {
   pointer-events: none;
 }
 
-.procession-bank,
-.procession-road {
+.procession-bank {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.procession-road {
-  perspective: max(410px, 110cqw);
-}
-
-.procession-road img {
-  position: absolute;
-  display: block;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: fill;
-  transform-origin: center top;
-}
-
-.procession-road img:nth-child(1),
-.procession-road img:nth-child(2),
-.procession-road img:nth-child(3) {
-  opacity: 1;
-  transform: none;
 }
 
 .procession-scenery {
@@ -1294,13 +1250,13 @@ html.skip-premiere .premiere-overlay {
   display: block;
   height: auto;
   transform-origin: center bottom;
-  filter: var(--procession-ivory) drop-shadow(1px 2px 2px var(--paper-shadow-soft));
+  filter: drop-shadow(1px 2px 2px var(--paper-shadow-soft));
 }
 
 .procession-trees {
   width: 18%;
   opacity: 1;
-  transform: rotate(calc(var(--sway) * 3.8deg + var(--vel, 0) * -3deg));
+  transform: rotate(calc(var(--sway) * 3.8deg));
 }
 
 .procession-tree-left { left: 0.5%; bottom: 13%; }
@@ -1332,17 +1288,20 @@ html.skip-premiere .premiere-overlay {
   transform: perspective(560px) translateY(calc((1 - var(--enter)) * 5px)) rotateX(calc((1 - var(--enter)) * -12deg));
 }
 
-.procession-stage :is(.procession-bank, .carrier, .palanquin-curtain) {
-  filter: var(--procession-ivory);
+.procession-mover {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate3d(calc(var(--walk, 0) * 28%), calc(var(--walk, 0) * -6.5%), 0);
 }
 
 .procession-group {
   position: absolute;
-  left: calc(32% + var(--walk) * 28%);
-  top: calc(80.5% - var(--walk) * 6.5%);
+  left: 32%;
+  top: 80.5%;
   width: 38%;
   aspect-ratio: 1.64;
-  translate: -50% -100%;
+  transform: translate(-50%, -100%);
   opacity: 1;
 }
 
@@ -1355,12 +1314,11 @@ html.skip-premiere .premiere-overlay {
 .procession-shadow {
   position: absolute;
   width: 75%;
-  height: 8%;
+  height: 8.5%;
   bottom: -4%;
   left: 14%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, var(--dialog-shadow), transparent 72%);
-  filter: blur(2px);
+  background: radial-gradient(ellipse, var(--dialog-shadow) 0%, transparent 78%);
 }
 
 .carrier {
@@ -1420,12 +1378,12 @@ html.skip-premiere .premiere-overlay {
 
 .curtain-left {
   left: 21%;
-  transform: rotate(calc(var(--step) * 7.5deg + var(--vel, 0) * -9deg));
+  transform: rotate(calc(var(--step) * 7.5deg));
 }
 
 .curtain-right {
   right: 21%;
-  transform: rotate(calc(var(--step2) * 7.5deg + var(--vel, 0) * -9deg));
+  transform: rotate(calc(var(--step2) * 7.5deg));
 }
 
 /* ==========================================================================
@@ -1660,10 +1618,11 @@ html.skip-premiere .premiere-overlay {
   width: 102%;
   height: var(--road-height);
   bottom: 0;
-  filter: var(--art-tone) drop-shadow(0 7px 6px var(--paper-shadow-soft));
+  filter: drop-shadow(0 7px 6px var(--paper-shadow-soft));
 }
 
 .ceremony-road {
+  object-fit: fill;
   filter: drop-shadow(0 7px 6px var(--paper-shadow-soft));
   transform-origin: center bottom;
   opacity: 1;
@@ -1678,6 +1637,8 @@ html.skip-premiere .premiere-overlay {
   width: auto;
   height: 66%;
   max-width: 27%;
+  object-fit: contain;
+  object-position: right bottom;
   filter: drop-shadow(2px 4px 4px var(--paper-shadow-soft));
   transform-origin: right bottom;
   opacity: 1;
@@ -1710,7 +1671,7 @@ html.skip-premiere .premiere-overlay {
   height: auto;
   opacity: 0.91;
   transform-origin: right top;
-  transform: rotate(calc(14deg - var(--walk) * 18deg + var(--sway) * 4deg + var(--vel, 0) * -12deg));
+  transform: rotate(calc(14deg - var(--walk) * 18deg + var(--sway) * 4deg));
 }
 
 /* Banquet 6-layer Pop-Up — Always-ready table + solid tablecloth + 3D dish pop-up */
@@ -1736,7 +1697,7 @@ html.skip-premiere .premiere-overlay {
   position: absolute;
   height: auto;
   transform-origin: center bottom;
-  filter: var(--art-tone, brightness(1)) drop-shadow(0 2px 2px var(--paper-shadow-soft));
+  filter: drop-shadow(0 2px 2px var(--paper-shadow-soft));
 }
 
 .reception-banquet .banquet-legs {
@@ -1744,7 +1705,7 @@ html.skip-premiere .premiere-overlay {
   bottom: 0;
   left: 29%;
   width: 42%;
-  filter: var(--art-tone) drop-shadow(0 4px 3px var(--dialog-shadow));
+  filter: drop-shadow(0 4px 3px var(--dialog-shadow));
   opacity: 1;
   transform: none;
 }
@@ -1934,13 +1895,13 @@ html.skip-premiere .premiere-overlay {
 .sleeve-paper {
   position: relative;
   width: 100%;
-  filter: var(--art-tone) drop-shadow(0 6px 5px var(--paper-shadow-soft));
+  filter: drop-shadow(0 6px 5px var(--paper-shadow-soft));
 }
 
 .clasp-paper,
 .reach-paper {
   position: absolute;
-  filter: var(--art-tone) drop-shadow(0 4px 4px var(--paper-shadow-soft));
+  filter: drop-shadow(0 4px 4px var(--paper-shadow-soft));
   transition: opacity 0.06s ease;
 }
 
@@ -1954,7 +1915,7 @@ html.skip-premiere .premiere-overlay {
 
 .clasp-in-cuff {
   z-index: 5;
-  filter: var(--art-tone);
+  filter: none;
 }
 
 .clasp-in-groom-cuff {
@@ -2033,8 +1994,6 @@ html.skip-premiere .premiere-overlay {
   display: grid;
   place-items: center;
   opacity: 1;
-  transform: perspective(1050px) translateY(calc((1 - var(--enter)) * 24px)) rotateX(calc((1 - var(--enter)) * -18deg)) scale(calc(0.93 + var(--enter) * 0.07));
-  transform-origin: 50% 80%;
 }
 
 .coverflow-stage {
@@ -2082,10 +2041,17 @@ html.skip-premiere .premiere-overlay {
   transition:
     transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.48s ease,
-    filter 0.48s ease,
     box-shadow 0.45s ease;
   cursor: pointer;
+}
+
+.coverflow-slide:not([data-slot="hidden"]) {
   will-change: transform, opacity;
+}
+
+.coverflow-slide[data-slot="hidden"] {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .coverflow-slide:focus-visible {
@@ -2119,7 +2085,6 @@ html.skip-premiere .premiere-overlay {
   height: auto;
   pointer-events: none;
   background: transparent;
-  filter: var(--art-tone) drop-shadow(0 1px 1px var(--paper-shadow-soft));
   opacity: 1;
 }
 
@@ -2725,7 +2690,7 @@ html.skip-premiere .premiere-overlay {
   bottom: 1%;
   width: 80%;
   height: 12.2%;
-  filter: url(#ceremony-tone-road) drop-shadow(0 3px 2px var(--paper-shadow-soft));
+  filter: drop-shadow(0 3px 2px var(--paper-shadow-soft));
 }
 
 .reply-porch-step {
@@ -2733,7 +2698,7 @@ html.skip-premiere .premiere-overlay {
   bottom: calc(var(--reply-couple-base) - 2.25cqw);
   width: 37%;
   height: auto;
-  filter: var(--art-tone) drop-shadow(0 2px 2px var(--paper-shadow-soft));
+  filter: drop-shadow(0 2px 2px var(--paper-shadow-soft));
 }
 
 .reply-eave {
@@ -2744,7 +2709,7 @@ html.skip-premiere .premiere-overlay {
   height: 100%;
   object-fit: contain;
   transform-origin: center bottom;
-  filter: var(--art-tone) drop-shadow(1px 3px 2px var(--paper-shadow-soft));
+  filter: drop-shadow(1px 3px 2px var(--paper-shadow-soft));
   opacity: 1;
   transform: translateX(calc((1 - var(--d1)) * 9cqw)) scaleX(-1);
 }
@@ -2757,14 +2722,14 @@ html.skip-premiere .premiere-overlay {
   width: 15.5%;
   transform-origin: center top;
   opacity: 1;
-  transform: rotate(calc(var(--sway) * 6.5deg + var(--vel, 0) * -12deg));
+  transform: rotate(calc(var(--sway) * 6.5deg));
 }
 
 .reply-lantern-paper {
   display: block;
   width: 100%;
   height: auto;
-  filter: var(--art-tone) drop-shadow(-2px 5px 4px var(--paper-shadow-soft));
+  filter: drop-shadow(-2px 5px 4px var(--paper-shadow-soft));
 }
 
 .reply-lantern-hy {
@@ -2779,7 +2744,7 @@ html.skip-premiere .premiere-overlay {
   z-index: 3;
   height: auto;
   transform-origin: center bottom;
-  filter: url(#ceremony-tone-couple) drop-shadow(1px 2px 2px var(--paper-shadow-soft));
+  filter: drop-shadow(1px 2px 2px var(--paper-shadow-soft));
   transition: opacity 0.35s ease, translate 0.45s var(--ease-studio);
 }
 
@@ -2877,7 +2842,7 @@ html.skip-premiere .premiere-overlay {
   width: 100%;
   height: auto;
   transform-origin: center bottom;
-  filter: var(--art-tone) drop-shadow(1px 4px 3px var(--paper-shadow-soft));
+  filter: drop-shadow(1px 4px 3px var(--paper-shadow-soft));
   opacity: 1;
   transform:
     translate3d(0, calc((1 - var(--thanks-step-p)) * 10px), 0)
@@ -2889,7 +2854,7 @@ html.skip-premiere .premiere-overlay {
   width: min(78%, 29.6cqh);
   height: auto;
   transform-origin: 50% 100%;
-  filter: var(--art-tone) drop-shadow(2px 4px 2.8px var(--paper-shadow-soft));
+  filter: drop-shadow(2px 4px 2.8px var(--paper-shadow-soft));
   opacity: 1;
   transform:
     translate3d(0, calc((1 - var(--bow)) * -6px), 0)
@@ -2924,20 +2889,21 @@ html.skip-premiere .premiere-overlay {
   padding: 1rem;
   background: var(--dialog-backdrop);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.24s ease;
+  transition: opacity 0.22s ease, visibility 0s linear 0.22s;
 }
 
 .lightbox {
-  background: rgba(34, 8, 13, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(26, 6, 10, 0.93);
 }
 
 .lightbox.is-open,
 .modal-backdrop.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.22s ease, visibility 0s linear 0s;
 }
 
 .lightbox__frame {
@@ -2971,10 +2937,9 @@ html.skip-premiere .premiere-overlay {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: rgba(255, 245, 232, 0.88);
-  background: rgba(255, 245, 232, 0.08);
-  border: 1px solid rgba(255, 245, 232, 0.18);
-  backdrop-filter: blur(4px);
+  color: rgba(255, 245, 232, 0.92);
+  background: rgba(255, 245, 232, 0.14);
+  border: 1px solid rgba(255, 245, 232, 0.24);
   transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 
@@ -3133,7 +3098,39 @@ html.skip-premiere .premiere-overlay {
   position: fixed;
   inset: 0;
   z-index: 380;
+  display: none;
   pointer-events: none;
+}
+
+.seal-particles-canvas.is-active {
+  display: block;
+}
+
+/* Mobile / Touch GPU Fast-Path: keep animated kirigami sprites strictly compositor-only
+   (pure transform & opacity, zero per-frame Gaussian blur FBO passes while scrolling) */
+@media (hover: none), (max-width: 768px) {
+  .porch-road,
+  .porch-eave,
+  .porch-lantern,
+  .porch-couple,
+  .procession-scenery,
+  .palanquin-cabin,
+  .event-eave,
+  .event-couple,
+  .reception-banquet img,
+  .reception-banquet .banquet-legs,
+  .sleeve-paper,
+  .clasp-paper,
+  .reach-paper,
+  .reply-road,
+  .reply-porch-step,
+  .reply-eave,
+  .reply-lantern-paper,
+  .reply-figures,
+  .thanks-step,
+  .thanks-figures {
+    filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

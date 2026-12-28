@@ -1,4 +1,4 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=v19";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v21";
 
 /**
  * Tách chính xác năm/tháng/ngày từ chuỗi ISO hoặc dateIso (hỗ trợ sự kiện chưa gán giờ).

@@ -1,4 +1,4 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=v19";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v21";
 import { GALLERY_MANIFEST } from "../config/gallery-manifest.js?v=v14";
 
 const CHAPTER_ORDER = ["viet-phuc", "do-co-dien", "tinh-khoi"];
@@ -92,11 +92,12 @@ export function initGallery() {
         type="button"
         class="coverflow-slide"
         data-index="${idx}"
+        data-slot="hidden"
         aria-label="Ảnh cưới"
       >
         <img alt="${coupleAlt}" decoding="async" draggable="false" />
-        <img class="coverflow-slide__corner coverflow-slide__corner--tl" data-paper-tone="" src="assets/template/goc-khung-trai.webp?v=v14" alt="" aria-hidden="true" />
-        <img class="coverflow-slide__corner coverflow-slide__corner--br" data-paper-tone="" src="assets/template/goc-khung-trai.webp?v=v14" alt="" aria-hidden="true" />
+        <img class="coverflow-slide__corner coverflow-slide__corner--tl" src="assets/template/toned/goc-khung-trai-ivory.webp?v=v21" width="96" height="100" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        <img class="coverflow-slide__corner coverflow-slide__corner--br" src="assets/template/toned/goc-khung-trai-ivory.webp?v=v21" width="96" height="100" alt="" aria-hidden="true" loading="lazy" decoding="async" />
       </button>
     `
     )
@@ -125,9 +126,9 @@ export function initGallery() {
       const photo = photos[i];
       if (!img || !photo) continue;
 
-      const desiredSrc = dist <= 1 ? photo.src : photo.thumb || photo.src;
+      const desiredSrc = photo.thumb || photo.src;
       const curSrc = img.dataset.loadedSrc || "";
-      if (!curSrc || (dist <= 1 && curSrc !== photo.src)) {
+      if (!curSrc) {
         img.src = desiredSrc;
         img.dataset.loadedSrc = desiredSrc;
       }
@@ -146,6 +147,20 @@ export function initGallery() {
       const d = wrapDelta(i - activeIndex, total);
       const rel = d + dragFraction;
       const abs = Math.abs(rel);
+
+      if (abs > 2.25) {
+        if (!slide._isHidden) {
+          slide._isHidden = true;
+          slide.dataset.slot = "hidden";
+          slide.style.opacity = "0";
+          slide.style.pointerEvents = "none";
+          slide.tabIndex = -1;
+          slide.removeAttribute("aria-current");
+        }
+        continue;
+      }
+
+      slide._isHidden = false;
       const pose = computePose(rel);
 
       slide.style.transform = `translate(-50%, -50%) translate3d(${pose.x.toFixed(
@@ -154,7 +169,6 @@ export function initGallery() {
         2
       )}deg) scale(${pose.scale.toFixed(3)})`;
       slide.style.opacity = pose.opacity.toFixed(3);
-      slide.style.filter = `brightness(${pose.bright.toFixed(3)})`;
       slide.style.zIndex = String(Math.round(30 - abs * 10));
       slide.style.pointerEvents = abs <= 2.15 ? "auto" : "none";
 
@@ -165,7 +179,7 @@ export function initGallery() {
       } else {
         slide.removeAttribute("aria-current");
         slide.tabIndex = -1;
-        slide.dataset.slot = Math.abs(d) <= 2 ? String(d) : "hidden";
+        slide.dataset.slot = Math.abs(d) <= 2 ? String(d) : "side";
       }
     }
   }
@@ -290,6 +304,7 @@ export function initGallery() {
   let startY = 0;
   let startTime = 0;
   let lastDx = 0;
+  let dragSlideWidth = 220;
   let suppressClick = false;
   let clearSuppressTimer = 0;
 
@@ -300,6 +315,7 @@ export function initGallery() {
     startY = e.clientY;
     startTime = performance.now();
     lastDx = 0;
+    dragSlideWidth = slides[activeIndex]?.offsetWidth || 220;
     isDragging = false;
     suppressClick = false;
     clearTimeout(clearSuppressTimer);
@@ -325,8 +341,7 @@ export function initGallery() {
       }
     }
 
-    const slideW = slides[activeIndex]?.getBoundingClientRect().width || 220;
-    const fraction = clamp(dx / (slideW * 0.72), -1.15, 1.15);
+    const fraction = clamp(dx / (dragSlideWidth * 0.72), -1.15, 1.15);
     layoutSlides(fraction);
   });
 

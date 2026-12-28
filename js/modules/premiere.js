@@ -7,7 +7,7 @@ const EASE_SOFT = "cubic-bezier(.42,0,.33,1)";
 const EASE_FOLD = "cubic-bezier(.39,.08,.51,.92)";
 const EASE_DEPART = "cubic-bezier(.36,.12,.36,1)";
 
-export function initPremiere({ guestContext, onStartMusic, onRevealHero }) {
+export function initPremiere({ guestContext, onStartMusic, onRevealHero, onWelcomeReady }) {
   const overlay = document.getElementById("premiere-overlay");
   const book = overlay?.querySelector(".premiere-book");
   const leadEl = document.getElementById("premiere-lead");
@@ -71,6 +71,9 @@ export function initPremiere({ guestContext, onStartMusic, onRevealHero }) {
     overlay.dataset.phase = phase;
     if (playBtn) playBtn.disabled = phase !== "welcome";
     if (focusEl) focusEl.focus({ preventScroll: true });
+    if (phase === "welcome") {
+      onWelcomeReady?.();
+    }
   };
 
   const playWalkIn = (delay, duration) => {
@@ -496,7 +499,6 @@ export function initPremiere({ guestContext, onStartMusic, onRevealHero }) {
     setPhase("exiting");
     overlay.classList.add("is-exiting");
     document.body.classList.add("premiere-exiting");
-    onRevealHero?.();
 
     runExitSequence({
       departure: 215,

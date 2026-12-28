@@ -1,4 +1,4 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=v19";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v21";
 
 /**
  * Bộ phát nhạc nền cưới 2 chế độ:
@@ -189,6 +189,25 @@ export function createMusicController(buttonEl) {
     }
   }
 
+  function ensureAudioElement() {
+    if (audioEl || !WEDDING_CONFIG.music.useCustomMp3 || !WEDDING_CONFIG.music.mp3Path) {
+      return audioEl;
+    }
+    audioEl = new Audio(WEDDING_CONFIG.music.mp3Path);
+    audioEl.preload = "auto";
+    audioEl.loop = true;
+    audioEl.volume = WEDDING_CONFIG.music.volume ?? 0.45;
+    return audioEl;
+  }
+
+  function warmup() {
+    if (!WEDDING_CONFIG.music.enabled) return;
+    try {
+      const el = ensureAudioElement();
+      el?.load();
+    } catch {}
+  }
+
   async function start() {
     if (!WEDDING_CONFIG.music.enabled || isPlaying) return;
     isPlaying = true;
@@ -196,14 +215,12 @@ export function createMusicController(buttonEl) {
 
     if (WEDDING_CONFIG.music.useCustomMp3 && WEDDING_CONFIG.music.mp3Path) {
       try {
-        if (!audioEl) {
-          audioEl = new Audio(WEDDING_CONFIG.music.mp3Path);
-          audioEl.loop = true;
-          audioEl.volume = WEDDING_CONFIG.music.volume ?? 0.45;
+        const el = ensureAudioElement();
+        if (el) {
+          await el.play();
+          activeEngine = "mp3";
+          return;
         }
-        await audioEl.play();
-        activeEngine = "mp3";
-        return;
       } catch {
         audioEl = null;
       }
@@ -246,5 +263,5 @@ export function createMusicController(buttonEl) {
     }
   });
 
-  return { start, stop, toggle, getIsPlaying: () => isPlaying };
+  return { start, stop, toggle, warmup, getIsPlaying: () => isPlaying };
 }

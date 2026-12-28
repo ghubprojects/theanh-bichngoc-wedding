@@ -1,17 +1,20 @@
-import { WEDDING_CONFIG } from "./config/wedding.js?v=v19";
-import { getGuestContext } from "./modules/personalization.js?v=v19";
-import { createMusicController } from "./modules/audio.js?v=v19";
-import { initPremiere } from "./modules/premiere.js?v=v14";
-import { getEventDateParts } from "./modules/calendar.js?v=v19";
-import { initGallery } from "./modules/gallery.js?v=v19";
-import { initStorybookScroll } from "./modules/storybook-scroll.js?v=v20";
-import { initRsvpAndGift } from "./modules/rsvp.js?v=v20";
+import { WEDDING_CONFIG } from "./config/wedding.js?v=v21";
+import { getGuestContext } from "./modules/personalization.js?v=v21";
+import { createMusicController } from "./modules/audio.js?v=v21";
+import { initPremiere } from "./modules/premiere.js?v=v21";
+import { getEventDateParts } from "./modules/calendar.js?v=v21";
+import { initGallery } from "./modules/gallery.js?v=v21";
+import {
+  initStorybookScroll,
+  refreshStorybookScroll,
+} from "./modules/storybook-scroll.js?v=v21";
+import { initRsvpAndGift } from "./modules/rsvp.js?v=v21";
 import {
   escapeHtml,
   initSmoothScroll,
   onUnifiedScroll,
   scrollToTarget,
-} from "./modules/effects.js?v=v20";
+} from "./modules/effects.js?v=v21";
 
 function setText(id, value) {
   const el = document.getElementById(id);
@@ -209,6 +212,7 @@ function initSyncedFamilyScreens(ctx) {
       const btn = e.target.closest(".side-tab");
       if (!btn || !btn.dataset.side) return;
       renderSide(btn.dataset.side);
+      refreshStorybookScroll();
     });
   });
 
@@ -226,7 +230,8 @@ function bootstrap() {
   initPremiere({
     guestContext: ctx,
     onStartMusic: () => musicCtrl.start(),
-    onRevealHero: () => initStorybookScroll(),
+    onWelcomeReady: () => musicCtrl.warmup(),
+    onRevealHero: () => refreshStorybookScroll(),
   });
 
   initGallery();
@@ -236,8 +241,11 @@ function bootstrap() {
 
   const backToTopBtn = document.getElementById("back-to-top");
   if (backToTopBtn) {
+    let lastVisible = null;
     onUnifiedScroll((scrollY) => {
       const visible = scrollY > 300;
+      if (visible === lastVisible) return;
+      lastVisible = visible;
       backToTopBtn.classList.toggle("is-visible", visible);
       backToTopBtn.setAttribute("aria-hidden", String(!visible));
       backToTopBtn.tabIndex = visible ? 0 : -1;
@@ -245,7 +253,7 @@ function bootstrap() {
 
     backToTopBtn.addEventListener("click", (e) => {
       e.preventDefault();
-      scrollToTarget(0, { duration: 1.0 });
+      scrollToTarget(0);
     });
   }
 
@@ -257,22 +265,31 @@ function bootstrap() {
       giftFab.hidden = true;
     } else {
       const giftSections = [rsvpEl, finaleEl].filter(Boolean);
-      const syncGiftFab = (scrollY = window.scrollY || window.pageYOffset || 0) => {
-        const vh = window.innerHeight || 800;
-        const docH = document.documentElement.scrollHeight || 0;
-        const nearBottom = docH > vh && scrollY + vh >= docH - 180;
-        const inGiftZone = giftSections.some((el) => {
-          if (el.hidden) return false;
-          const rect = el.getBoundingClientRect();
-          return rect.top <= vh * 0.65 && rect.bottom >= vh * 0.15;
-        });
-        const show = inGiftZone || nearBottom;
+      let lastGiftShow = null;
+      const setGiftFabVisible = (show) => {
+        if (show === lastGiftShow) return;
+        lastGiftShow = show;
         giftFab.classList.toggle("is-visible", show);
         giftFab.setAttribute("aria-hidden", String(!show));
         giftFab.tabIndex = show ? 0 : -1;
       };
 
-      onUnifiedScroll(syncGiftFab);
+      if ("IntersectionObserver" in window && giftSections.length > 0) {
+        const visibleSet = new Set();
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) visibleSet.add(entry.target);
+              else visibleSet.delete(entry.target);
+            }
+            setGiftFabVisible(visibleSet.size > 0);
+          },
+          { rootMargin: "0px 0px -15% 0px", threshold: 0.08 }
+        );
+        giftSections.forEach((el) => io.observe(el));
+      } else {
+        setGiftFabVisible(true);
+      }
     }
   }
 }

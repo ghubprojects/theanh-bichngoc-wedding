@@ -1,13 +1,13 @@
-import { onUnifiedScroll } from "./effects.js?v=v20";
+import { onUnifiedScroll } from "./effects.js?v=v21";
 
 /**
- * Scroll Choreography Engine v15 — Natural 1:1 Scroll + Continuous Viewport Motion
- * - Every section scrolls 1:1 with user scroll (zero sticky pinning / scroll-stopping).
- * - Static text & backgrounds remain opacity: 1 from frame 1.
- * - Foreground kirigami subjects animate smoothly as each section enters and crosses the viewport.
+ * Scroll Choreography Engine v21 — Zero-Reflow Mobile GPU Pipeline
+ * - Zero `getBoundingClientRect()` or `scrollHeight` reads during scroll (cached in document space).
+ * - Stabilized mobile viewport height (`stableVh`) immune to Android Chrome / iOS Safari URL bar jitter.
+ * - Scoped CSS variable writes (1–5 vars written directly to each section's art stage, never to root/text/forms).
+ * - Tight viewport culling + delta deduplication for 60–120fps on mobile & in-app WebViews.
  */
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const clampSym = (v) => Math.max(-1, Math.min(1, v));
 const easeOutCubic = (t) => {
   const x = clamp01(t);
   return 1 - Math.pow(1 - x, 3);
@@ -17,202 +17,247 @@ const easeInOutQuad = (t) => {
   return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 };
 
-let shellEl = null;
-let tracks = [];
-let replySceneEl = null;
-let reducedMotion = false;
-let bound = false;
+const VAR_EPSILON = 0.002;
 
-let velTarget = 0;
-let velCurrent = 0;
-let velRafId = 0;
+const TRACK_SPECS = {
+  hero: {
+    targetSelector: null,
+    keys: ["exit"],
+    isNonExiting: false,
+  },
+  "loi-moi": {
+    targetSelector: ".porch-stage",
+    keys: ["enter", "d1", "d2", "sway"],
+    isNonExiting: false,
+  },
+  "gia-dinh": {
+    targetSelector: ".procession-stage",
+    keys: ["enter", "walk", "step", "step2", "sway"],
+    isNonExiting: false,
+  },
+  "thoi-gian-dia-diem": {
+    targetSelector: ".ceremony-art",
+    keys: ["d2", "walk", "step", "sway"],
+    isNonExiting: false,
+  },
+  "thong-tin-tiec-cuoi": {
+    targetSelector: ".reception-art",
+    keys: ["enter", "d1", "d2", "d3"],
+    isNonExiting: false,
+  },
+  "lich-trinh": {
+    targetSelector: ".schedule-art",
+    keys: ["arm", "squeeze"],
+    isNonExiting: false,
+    hasClaspedState: true,
+  },
+  "xac-nhan": {
+    targetSelector: "#rsvp-porch-stage",
+    keys: ["d1", "d2", "step", "sway"],
+    isNonExiting: true,
+    useReplyAnchor: true,
+  },
+  "loi-cam-on": {
+    targetSelector: ".thanks-stage",
+    keys: ["enter", "bow"],
+    isNonExiting: true,
+    isFinale: true,
+  },
+};
 
-function writeVelocityVar() {
-  if (shellEl) {
-    shellEl.style.setProperty("--vel", velCurrent.toFixed(4));
-  }
-}
+const SETTLED_ABOVE = {
+  enter: 1,
+  exit: 1,
+  d1: 1,
+  d2: 1,
+  d3: 1,
+  arm: 1,
+  sway: 0,
+  squeeze: 1,
+  step: 0,
+  step2: 0,
+  walk: 1,
+  bow: 1,
+};
 
-function stepVelocity() {
-  velRafId = 0;
-  velCurrent += (velTarget - velCurrent) * 0.22;
-  velTarget *= 0.78;
-  writeVelocityVar();
-
-  if (Math.abs(velCurrent) > 0.002 || Math.abs(velTarget) > 0.002) {
-    velRafId = requestAnimationFrame(stepVelocity);
-  } else {
-    velCurrent = 0;
-    velTarget = 0;
-    writeVelocityVar();
-  }
-}
-
-function feedVelocity(deltaY) {
-  if (reducedMotion || !Number.isFinite(deltaY) || deltaY === 0) return;
-  velTarget = clampSym(deltaY / 26);
-  if (!velRafId) {
-    velRafId = requestAnimationFrame(stepVelocity);
-  }
-}
-
-function setTrackVars(tr, vars) {
-  tr.style.setProperty("--p", vars.p.toFixed(4));
-  tr.style.setProperty("--enter", vars.enter.toFixed(4));
-  tr.style.setProperty("--dwell", vars.dwell.toFixed(4));
-  tr.style.setProperty("--exit", vars.exit.toFixed(4));
-  tr.style.setProperty("--act", vars.act.toFixed(4));
-  tr.style.setProperty("--d1", vars.d1.toFixed(4));
-  tr.style.setProperty("--d2", vars.d2.toFixed(4));
-  tr.style.setProperty("--d3", vars.d3.toFixed(4));
-  tr.style.setProperty("--s1", vars.d1.toFixed(4));
-  tr.style.setProperty("--s2", vars.d2.toFixed(4));
-  tr.style.setProperty("--s3", vars.d3.toFixed(4));
-  tr.style.setProperty("--s4", vars.s4.toFixed(4));
-  tr.style.setProperty("--s5", vars.s5.toFixed(4));
-  tr.style.setProperty("--arm", vars.arm.toFixed(4));
-  tr.style.setProperty("--sway", vars.sway.toFixed(4));
-  tr.style.setProperty("--squeeze", vars.squeeze.toFixed(4));
-  tr.style.setProperty("--step", vars.step.toFixed(4));
-  tr.style.setProperty("--step2", vars.step2.toFixed(4));
-  tr.style.setProperty("--walk", vars.walk.toFixed(4));
-  tr.style.setProperty("--clasp", vars.clasp.toFixed(4));
-  tr.style.setProperty("--bow", vars.bow.toFixed(4));
-  tr.style.setProperty("--unfold", vars.d1.toFixed(4));
-  tr.style.setProperty("--flap", vars.d3.toFixed(4));
-}
-
-function buildSettledVars(p = 1, exitVal = 0) {
-  return {
-    p,
-    enter: 1,
-    dwell: 1,
-    exit: exitVal,
-    act: 1,
-    d1: 1,
-    d2: 1,
-    d3: 1,
-    s4: 1,
-    s5: 1,
-    arm: 1,
-    sway: 0,
-    squeeze: 1,
-    step: 0,
-    step2: 0,
-    walk: 1,
-    clasp: 1,
-    bow: 1,
-  };
-}
-
-const ZERO_VARS = {
-  p: 0,
-  enter: 0,
-  dwell: 0,
+const SETTLED_REDUCED = {
+  enter: 1,
   exit: 0,
-  act: 0,
+  d1: 1,
+  d2: 1,
+  d3: 1,
+  arm: 1,
+  sway: 0,
+  squeeze: 1,
+  step: 0,
+  step2: 0,
+  walk: 1,
+  bow: 1,
+};
+
+const ZERO_BELOW = {
+  enter: 0,
+  exit: 0,
   d1: 0,
   d2: 0,
   d3: 0,
-  s4: 0,
-  s5: 0,
   arm: 0,
   sway: 0,
   squeeze: 0,
   step: 0,
   step2: 0,
   walk: 0,
-  clasp: 0,
   bow: 0,
 };
 
-function collectElements() {
-  shellEl = document.getElementById("storybook-shell");
-  tracks = Array.from(document.querySelectorAll(".story-track:not([hidden])"));
-  replySceneEl = document.getElementById("rsvp-porch-stage");
+let items = [];
+let reducedMotion = false;
+let bound = false;
+let resizeObserver = null;
+let measureRafId = 0;
+
+let lastVw = 0;
+let stableVh = 800;
+
+function writeItemVars(item, values, force = false) {
+  const { targetEl, keys, prev } = item;
+  if (!targetEl) return;
+  for (let i = 0; i < keys.length; i += 1) {
+    const k = keys[i];
+    const nextVal = values[k] ?? 0;
+    const prevVal = prev[k];
+    if (force || prevVal === undefined || Math.abs(nextVal - prevVal) >= VAR_EPSILON) {
+      prev[k] = nextVal;
+      targetEl.style.setProperty(`--${k}`, nextVal.toFixed(4));
+    }
+  }
 }
 
-function renderScrollFrame(scrollYArg, deltaY = 0) {
-  if (!tracks.length) return;
+function setClasped(item, clasped) {
+  if (!item.hasClaspedState) return;
+  const val = clasped ? "true" : "false";
+  if (item.claspedState !== val) {
+    item.claspedState = val;
+    item.trackEl.dataset.clasped = val;
+  }
+}
 
-  if (deltaY) feedVelocity(deltaY);
-
+function collectAndMeasure() {
+  const scrollY = window.scrollY || window.pageYOffset || 0;
+  const vw = window.innerWidth || 390;
   const vh = window.innerHeight || 800;
-  const scrollY =
-    typeof scrollYArg === "number" ? scrollYArg : window.scrollY || window.pageYOffset || 0;
-  const docH = Math.max(1, document.documentElement.scrollHeight - vh);
-  const scrollP = clamp01(scrollY / docH);
 
-  if (shellEl) {
-    shellEl.style.setProperty("--scroll-y", `${scrollY.toFixed(1)}px`);
-    shellEl.style.setProperty("--scroll-p", scrollP.toFixed(4));
+  if (lastVw === 0 || Math.abs(vw - lastVw) > 2 || Math.abs(vh - stableVh) > 160) {
+    lastVw = vw;
+    stableVh = vh;
   }
 
-  // PASS 1: Batch DOM Reads
-  const rects = tracks.map((tr) => tr.getBoundingClientRect());
-  const replySceneRect = replySceneEl ? replySceneEl.getBoundingClientRect() : null;
+  const rawTracks = Array.from(document.querySelectorAll(".story-track:not([hidden])"));
+  const prevMap = new Map(items.map((it) => [it.trackEl, it]));
+  const nextItems = [];
 
-  // PASS 2: Batch Style Writes (with viewport culling)
-  for (let i = 0; i < tracks.length; i += 1) {
-    const tr = tracks[i];
-    const r = rects[i];
-    const hasScheduleHands = tr.id === "lich-trinh";
+  for (let i = 0; i < rawTracks.length; i += 1) {
+    const tr = rawTracks[i];
+    const spec = TRACK_SPECS[tr.id];
+    if (!spec) continue;
+
+    const rect = tr.getBoundingClientRect();
+    const targetEl = spec.targetSelector ? tr.querySelector(spec.targetSelector) || tr : tr;
+
+    let anchorTop = rect.top + scrollY;
+    let anchorHeight = rect.height;
+    if (spec.useReplyAnchor && targetEl !== tr) {
+      const ar = targetEl.getBoundingClientRect();
+      anchorTop = ar.top + scrollY;
+      anchorHeight = ar.height;
+    }
+
+    const existing = prevMap.get(tr);
+    nextItems.push({
+      trackEl: tr,
+      targetEl,
+      keys: spec.keys,
+      isNonExiting: Boolean(spec.isNonExiting),
+      isFinale: Boolean(spec.isFinale),
+      useReplyAnchor: Boolean(spec.useReplyAnchor),
+      hasClaspedState: Boolean(spec.hasClaspedState),
+      top: rect.top + scrollY,
+      height: Math.max(1, rect.height),
+      anchorTop,
+      anchorHeight: Math.max(1, anchorHeight),
+      culled: existing ? existing.culled : "",
+      claspedState: existing ? existing.claspedState : "",
+      prev: existing && existing.targetEl === targetEl ? existing.prev : {},
+    });
+  }
+
+  items = nextItems;
+}
+
+function renderScrollFrame(scrollYArg) {
+  if (!items.length) return;
+
+  const vh = stableVh;
+  const scrollY =
+    typeof scrollYArg === "number" ? scrollYArg : window.scrollY || window.pageYOffset || 0;
+
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
 
     if (reducedMotion) {
-      if (tr.dataset.culled !== "rm") {
-        tr.dataset.culled = "rm";
-        setTrackVars(tr, buildSettledVars(0.7, 0));
+      if (item.culled !== "rm") {
+        item.culled = "rm";
+        writeItemVars(item, SETTLED_REDUCED, true);
+        setClasped(item, true);
       }
-      if (hasScheduleHands) tr.dataset.clasped = "true";
       continue;
     }
 
-    const outAbove = r.bottom < -vh * 1.25;
-    const outBelow = r.top > vh * 2.25;
+    const rTop = item.top - scrollY;
+    const rBottom = rTop + item.height;
+
+    const outAbove = rBottom < -vh * 0.16;
+    const outBelow = rTop > vh * 1.16;
+
     if (outAbove || outBelow) {
-      if (tr.dataset.culled !== (outAbove ? "above" : "below")) {
-        tr.dataset.culled = outAbove ? "above" : "below";
+      const state = outAbove ? "above" : "below";
+      if (item.culled !== state) {
+        item.culled = state;
         if (outBelow) {
-          setTrackVars(tr, ZERO_VARS);
-          if (hasScheduleHands) tr.dataset.clasped = "false";
+          writeItemVars(item, ZERO_BELOW, true);
+          setClasped(item, false);
         } else {
-          const isNonExiting =
-            tr.classList.contains("story-track--flow") ||
-            tr.classList.contains("story-track--compact") ||
-            tr.classList.contains("story-track--finale");
-          setTrackVars(tr, buildSettledVars(1, isNonExiting ? 0 : 1));
-          if (hasScheduleHands) tr.dataset.clasped = "true";
+          writeItemVars(
+            item,
+            item.isNonExiting ? SETTLED_REDUCED : SETTLED_ABOVE,
+            true
+          );
+          setClasped(item, true);
         }
       }
       continue;
     }
 
-    tr.dataset.culled = "0";
+    item.culled = "0";
 
-    const p = clamp01((vh - r.top) / Math.max(1, r.height + vh));
-    const enterSpan = Math.max(1, Math.min(vh, r.height));
-    const enter = clamp01((vh - r.top) / enterSpan);
-    const isFlow = tr.classList.contains("story-track--flow");
-    let dwell;
-    if (tr.id === "xac-nhan" && replySceneRect) {
-      const travel = Math.max(1, Math.min(vh * 0.72, replySceneRect.height * 1.15));
-      dwell = clamp01((vh - replySceneRect.top) / travel);
+    const p = clamp01((vh - rTop) / Math.max(1, item.height + vh));
+    const enterSpan = Math.max(1, Math.min(vh, item.height));
+    const enter = clamp01((vh - rTop) / enterSpan);
+
+    let phase;
+    if (item.useReplyAnchor) {
+      const replyTop = item.anchorTop - scrollY;
+      const travel = Math.max(1, Math.min(vh * 0.72, item.anchorHeight * 1.15));
+      phase = clamp01((vh - replyTop) / travel);
     } else {
-      dwell = clamp01((p - 0.08) / 0.56);
+      phase = clamp01((p - 0.08) / 0.56);
     }
-    const phase = dwell;
 
-    const isNonExiting =
-      isFlow ||
-      tr.classList.contains("story-track--compact") ||
-      tr.classList.contains("story-track--finale");
-    const exit = isNonExiting ? 0 : clamp01(-r.top / Math.max(1, r.height));
+    const exit = item.isNonExiting ? 0 : clamp01(-rTop / item.height);
 
     const d1 = easeOutCubic(clamp01(phase / 0.44));
     const d2 = easeOutCubic(clamp01((phase - 0.16) / 0.46));
     const d3 = easeOutCubic(clamp01((phase - 0.32) / 0.48));
-    const s4 = easeOutCubic(clamp01((phase - 0.48) / 0.42));
-    const s5 = easeOutCubic(clamp01((phase - 0.62) / 0.36));
 
     const walk = easeInOutQuad(clamp01(phase / 0.92));
     const step = Math.sin(phase * Math.PI * 6);
@@ -220,55 +265,77 @@ function renderScrollFrame(scrollYArg, deltaY = 0) {
     const sway = Math.sin(phase * Math.PI * 2);
     const arm = easeInOutQuad(clamp01(phase / 0.62));
     const squeeze = easeOutCubic(clamp01((phase - 0.64) / 0.3));
-    const clasp = arm >= 0.97 ? 1 : 0;
-    const isFinale = tr.classList.contains("story-track--finale");
-    const bow = isFinale
+    const bow = item.isFinale
       ? easeInOutQuad(clamp01((enter - 0.28) / 0.66))
       : easeInOutQuad(clamp01((phase - 0.12) / 0.72));
 
-    setTrackVars(tr, {
-      p,
+    writeItemVars(item, {
       enter,
-      dwell,
       exit,
-      act: phase,
       d1,
       d2,
       d3,
-      s4,
-      s5,
       arm,
       sway,
       squeeze,
       step,
       step2,
       walk,
-      clasp,
       bow,
     });
 
-    if (hasScheduleHands) {
-      tr.dataset.clasped = arm >= 0.97 ? "true" : "false";
-    }
+    setClasped(item, arm >= 0.97);
   }
 }
 
+function scheduleRemeasure() {
+  if (measureRafId) return;
+  measureRafId = requestAnimationFrame(() => {
+    measureRafId = 0;
+    if (document.body.classList.contains("premiere-locked")) return;
+    collectAndMeasure();
+    renderScrollFrame();
+  });
+}
+
 export function refreshStorybookScroll() {
-  collectElements();
+  collectAndMeasure();
   renderScrollFrame();
 }
 
 export function initStorybookScroll() {
   reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  collectElements();
-
-  if (shellEl && reducedMotion) {
-    shellEl.style.setProperty("--vel", "0");
-  }
+  collectAndMeasure();
 
   if (!bound) {
     bound = true;
     onUnifiedScroll(renderScrollFrame);
+
+    window.addEventListener(
+      "resize",
+      () => {
+        const vw = window.innerWidth || 390;
+        const vh = window.innerHeight || 800;
+        if (Math.abs(vw - lastVw) > 2 || Math.abs(vh - stableVh) > 160) {
+          scheduleRemeasure();
+        }
+      },
+      { passive: true }
+    );
+
+    if ("ResizeObserver" in window) {
+      const mainEl = document.getElementById("storybook-main");
+      if (mainEl) {
+        resizeObserver = new ResizeObserver(() => {
+          scheduleRemeasure();
+        });
+        resizeObserver.observe(mainEl);
+      }
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => scheduleRemeasure()).catch(() => {});
+    }
   }
 
   renderScrollFrame();

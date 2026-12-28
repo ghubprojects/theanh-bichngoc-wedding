@@ -1,4 +1,4 @@
-import { WEDDING_CONFIG } from "../config/wedding.js?v=v19";
+import { WEDDING_CONFIG } from "../config/wedding.js?v=v21";
 
 const EVENT_ALIASES = {
   "tiec-toi-trai": "dem-nhac-trai",

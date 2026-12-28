@@ -29,9 +29,9 @@
   --gold-mist: #ebd5b0;
   --card-w: min(100vw, clamp(400px, 50svh, 460px));
 
-  /* Cotton Paper Texture Surfaces (?v=v14) */
-  --ivory: url("../assets/template/giay-soi-nga.webp?v=v14");
-  --red-paper: url("../assets/template/giay-soi-do-ruou.webp?v=v14");
+  /* Cotton Paper Texture Surfaces (?v=v21, exact 570x570 tile) */
+  --ivory: url("../assets/template/toned/giay-soi-nga-570.webp?v=v21");
+  --red-paper: url("../assets/template/toned/giay-soi-do-ruou-570.webp?v=v21");
   --paper-face: var(--cream) var(--ivory);
   --paper-ivory-wash: rgba(249, 241, 226, 0.52);
   --ivory-surface:
