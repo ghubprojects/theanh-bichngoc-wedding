@@ -1,0 +1,418 @@
+
+/* Nón Lá Che Duyên. Giấy ngà chạm nổi và đỏ rượu, chữ Fraunces nét mảnh. */
+*,::before,::after { box-sizing:border-box }
+:root {
+  --nga:#f5e8da;
+  --ruou:#72171b;
+  --muc:#4b1f1c;
+  --nhat:#84544a;
+  --giay-nga:url("../assets/images/giay-nga.webp") 50% 0/360px;
+  --giay-ruou:url("../assets/images/giay-ruou.webp") 50% 0/360px;
+  --chu:'Fraunces','Be Vietnam Pro',serif;
+  --bong:0 1.2cqw 2.6cqw #54241e59;
+  --measure:min(100%,480px);
+}
+@media (min-width:640px) {
+  :root { --measure:clamp(345px,47svh,480px); scrollbar-gutter:stable }
+}
+body {
+  margin:0;
+  color:var(--muc);
+  background:#5a1115 var(--giay-ruou) fixed;
+  text-align:center;
+  font:380 17px/1.5 var(--chu);
+  font-variant-numeric:lining-nums;
+}
+h1,h2,h3,p,figure,button { margin:0; font-weight:inherit }
+svg,img { display:block }
+img { max-width:100%; height:auto }
+button,input,select,textarea { font:inherit }
+button,a { cursor:pointer; -webkit-tap-highlight-color:transparent }
+button { border:0; background:none; padding:0 }
+a,button { color:inherit; text-decoration:none }
+address { font-style:italic }
+:focus-visible { outline:2px solid currentColor; outline-offset:4px }
+[hidden] { display:none !important }
+.symbols { position:absolute; width:0; height:0; overflow:hidden }
+.invitation {
+  container-type:inline-size;
+  position:relative;
+  margin:auto;
+  width:var(--measure);
+  background:var(--nga) var(--giay-nga);
+  box-shadow:0 0 70px #2a060799;
+  isolation:isolate;
+  overflow:clip;
+  overflow-wrap:break-word;
+}
+/* Chữ lớn dùng dáng opsz 144: thân mảnh, chân chữ mảnh như chữ khắc đồng */
+h2,#ten-doi,#nguoi-nhan,#khach-moi,.names,.pair-names h3,.day span:nth-child(2),.full-date { font-weight:300; font-variation-settings:"opsz" 144; letter-spacing:-.012em; color:var(--ruou) }
+h2 { font-size:9.6cqw; line-height:1.24; text-wrap:balance }
+
+/* --du: phần chiều cao dư ra so với màn hình thấp nhất, chia cho tranh và các khoảng thở.
+   --wd: bề rộng đôi trẻ, mọi thứ trong tranh bìa neo theo số này. */
+.opening,.cover { --du:clamp(0px,100svh - 178cqw,40cqw); --wd:calc(38cqw + var(--du)*.25); --chan:calc(8cqw + var(--du)*.06); --cao:calc(var(--wd)*1.947) }
+
+/* Tranh bìa, dùng chung cho màn mở thiệp */
+.cover { position:relative; isolation:isolate; min-height:max(178cqw,100svh); display:flex; flex-direction:column; align-items:center; overflow:clip }
+.scene { position:absolute; inset:0; z-index:-1; pointer-events:none }
+.scene > * { position:absolute }
+.lang { left:-13cqw; bottom:0; width:calc(122cqw + var(--du)*.2) }
+.lang img { width:100% }
+.sen { left:-7cqw; bottom:-4cqw; width:41cqw }
+.sen + .sen { left:auto; right:-6cqw; width:35cqw }
+.pair { left:50%; bottom:var(--chan); width:var(--wd); aspect-ratio:680/1324; translate:-50% 0 }
+.pair img { width:100%; height:100%; object-fit:contain }
+/* Khách thay bằng ảnh chụp thường: ảnh thành tấm hình in dán trên tranh */
+.pair.framed img { object-fit:cover; object-position:50% 25%; padding:1.8cqw 1.8cqw 7cqw; background:#fffaf4; box-shadow:0 1cqw 3cqw #4b1f1c55; rotate:-1.5deg }
+.non { left:50%; bottom:calc(var(--chan) + var(--cao) - 1.4cqw); width:calc(var(--wd)*1.08); max-width:none; margin-left:calc(var(--wd)*-.54); transform-origin:50% 100%; filter:drop-shadow(0 1.2cqw 1.2cqw #54241e59) }
+.sealed .non { transform:translateY(calc(var(--wd)*.66)) scale(1.72) }
+.quai { inset:0; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 .5cqw .4cqw #54241e4d) }
+.quai path { fill:none; stroke:#7d1c20; stroke-width:.95cqw; stroke-linecap:round; stroke-linejoin:round }
+.en { left:0; top:0; width:17cqw; aspect-ratio:360/152; filter:drop-shadow(0 .7cqw .6cqw #54241e59) }
+.en img { position:relative; width:100% }
+.en i { position:absolute; left:63%; bottom:66%; width:32%; aspect-ratio:121/231; background:url("../assets/images/canh-en.webp") center/100% 100%; transform-origin:27% 96% }
+.en i:first-child { left:70%; bottom:73%; filter:brightness(.9) }
+.may { background:url("../assets/images/may.webp") center/contain no-repeat; width:26cqw; aspect-ratio:459/212; left:-7cqw; top:calc(92cqw + var(--du)*.5); opacity:.9 }
+.may + .may { left:auto; right:-8cqw; top:calc(35cqw + var(--du)*.55); width:29cqw; scale:-1 1 }
+.may + .may + .may { right:auto; left:-11cqw; top:calc(2cqw + var(--du)*.12); width:21cqw }
+
+/* Khung vừa khít quanh ảnh, motion.js đặt canvas vẽ rối giấy vào đây */
+:where(.roi) { position:relative }
+.roi > img { width:100%; height:100%; max-width:none }
+
+/* Màn mở thiệp: giấy đỏ rượu, chiếc nón nhìn từ trên cao. motion.js vẽ cả màn lên .man-mo; ảnh trong .mat-non là bản tĩnh dự phòng */
+.opening { display:none; position:relative; z-index:2; min-height:max(178cqw,100svh); flex-direction:column; align-items:center; padding:calc(6.4cqw + var(--du)*.27) 5cqw 0; color:#f7e9da; background:#72171b var(--giay-ruou); overflow:clip }
+.opening.co-man { background:none }
+.opening > * { position:relative }
+.man-mo { position:absolute !important; inset:0; width:100%; height:100%; pointer-events:none }
+.mat-non { position:absolute !important; left:50%; bottom:calc(40cqw + var(--du)*.16); width:calc(74cqw + var(--du)*.3); translate:-50% 0 }
+.opening:not(.tinh) .mat-non { visibility:hidden }
+.opening :is(h2,#ten-doi) { color:inherit }
+.sealed .opening { display:flex; cursor:pointer; touch-action:manipulation }
+.sealed .cover { position:absolute; inset:0 0 auto; pointer-events:none }
+.sealed .cover :is(.inscription,.next) { visibility:hidden }
+.sealed .cover ~ *,.sealed + .tools { display:none }
+#tieu-de-thiep { font:italic 380 5.4cqw/1.4 var(--chu); font-variation-settings:normal; letter-spacing:0 }
+#ten-doi { display:grid; justify-items:center; font-size:calc(12.6cqw + var(--du)*.035); line-height:1.08; text-wrap:balance }
+#ten-doi span { display:inline-block; font-size:min(1em,calc(156cqw/var(--chu-dai,10))) }
+#ten-doi i { display:block; margin:.6cqw 0 -.2cqw }
+#ngay-mo-dau { font-size:4.8cqw; line-height:1.4; margin-top:calc(.6cqw + var(--du)*.03); letter-spacing:.06em }
+/* Lời mời nằm trên dải mây trước chân nón */
+.recipient { position:absolute !important; left:50%; bottom:calc(20.8cqw + var(--du)*.1); width:88cqw; translate:-50% 0 }
+#kinh-moi { font-size:clamp(14px,4.3cqw,20px); font-style:italic; line-height:1.3 }
+#nguoi-nhan { font-size:9.4cqw; line-height:1.15 }
+#mo-thiep { position:absolute !important; left:50%; bottom:calc(4.6cqw + var(--du)*.1); translate:-50% 0; display:flex; align-items:center; gap:2cqw; padding:0 5.4cqw 0 4.4cqw; min-height:48px; white-space:nowrap; color:var(--ruou); background:var(--nga) var(--giay-nga); box-shadow:inset 0 0 0 4px var(--nga),inset 0 0 0 5px #72171b8c,0 1cqw 2.6cqw #2a0b0a80; font-size:clamp(16px,4.5cqw,22px); font-weight:480 }
+#mo-thiep svg { width:6cqw; height:6cqw; min-width:22px; min-height:22px }
+
+/* Bìa: chữ ở khoảng trời phía trên nón */
+.inscription { width:100%; padding:calc(3.4cqw + var(--du)*.17) 4cqw 0 }
+.cover h1 { font:italic 380 5.2cqw/1.3 var(--chu); color:var(--nhat); outline:0 }
+.names { display:flex; flex-direction:column; font-size:14.4cqw; line-height:1; margin-top:calc(var(--du)*.03) }
+/* Hai tên so le quanh dấu &: chú rể lệch trái, cô dâu lệch phải. Tên dài thì nhỏ lại và lệch ít hơn. */
+.names span { --lech:clamp(1cqw,(90cqw - var(--chu-dai,10)*7.2cqw)/2,8cqw); font-size:min(1em,calc(176cqw/var(--chu-dai,10))); line-height:1.1; white-space:nowrap }
+#chu-re { translate:calc(var(--lech)*-1) 0 }
+#co-dau { translate:var(--lech) 0 }
+.names i,#ten-doi i,.dau-va { font-size:6.6cqw; line-height:.8; font-weight:340; font-variation-settings:"opsz" 60 }
+#cau-tho-bia { margin:calc(1.6cqw + var(--du)*.05) auto 0; max-width:86cqw; font-style:italic; font-size:clamp(13.5px,4cqw,20px); line-height:1.4; color:var(--nhat) }
+#cau-tho-bia:empty { display:none }
+.date { display:flex; justify-content:center; gap:3cqw; margin-top:calc(1.2cqw + var(--du)*.04); font-size:clamp(16px,4.7cqw,23px); line-height:1.3; color:var(--ruou) }
+.next { position:absolute; bottom:calc(6cqw + var(--du)*.04); left:50%; translate:-50% 0; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; color:var(--ruou); background:var(--nga) var(--giay-nga); box-shadow:0 1cqw 2.4cqw #2a0b0a80 }
+.next svg { width:22px; height:22px }
+
+/* Các tờ giấy uốn nhẹ, chồng mép lên nhau. Hoa văn chạm chìm ở đầu và cuối tờ */
+.to { position:relative; padding:9cqw 6cqw 26cqw; background:var(--nga) var(--giay-nga) }
+.to::before { content:""; position:absolute; z-index:1; left:0; bottom:calc(100% - 1px); width:100%; aspect-ratio:1100/130; background:var(--mep) center/100% 100%; pointer-events:none }
+.to.ruou { --mep:url("../assets/images/mep-ruou.webp"); --nhat:#e2bfae; --ruou:#f7e9da; color:#f1ddcc; padding-bottom:34cqw; background:url("../assets/images/vien-en-ruou-tren.webp") 50% 0/100% auto no-repeat,url("../assets/images/vien-sen-ruou-duoi.webp") 50% 100%/100% auto no-repeat,#72171b var(--giay-ruou) }
+.to.sau-ruou { --mep:url("../assets/images/mep-sau-ruou.webp") }
+#gia-dinh { --mep:url("../assets/images/mep-nga.webp"); scroll-margin-top:3cqw; padding:5cqw 6cqw 34cqw; background:url("../assets/images/vien-sen-nga.webp") 50% 100%/100% auto no-repeat,var(--nga) var(--giay-nga) }
+#gia-dinh::before { aspect-ratio:1100/120 }
+
+/* Hai họ: đoàn rước kiệu hoa đi trên dải đường từ nhà trai sang nhà gái */
+#tieu-de-gia-dinh { font-size:12cqw }
+.houses { position:relative; margin:5cqw -6cqw 0 }
+.ho { position:relative; isolation:isolate; display:flex; flex-direction:column; min-height:62cqw; padding:0 6cqw 34cqw; font-size:clamp(14.5px,4.35cqw,21px); line-height:1.46 }
+.ho.trai { align-items:flex-end; text-align:right; z-index:1 }
+.ho.gai { align-items:flex-start; text-align:left; min-height:71cqw; padding:5cqw 6cqw 46cqw }
+.ho h3 { font-size:1.72em; line-height:1.3; font-weight:320; font-variation-settings:"opsz" 144; color:var(--ruou); margin-bottom:.12em }
+.ho :is(p,address) { max-width:56cqw; text-wrap:balance }
+.ho address { color:var(--nhat) }
+.nha { position:absolute; bottom:0; width:60cqw; left:-5cqw; aspect-ratio:748/684; z-index:-1 }
+.gai .nha { width:57cqw; left:auto; right:-4cqw; bottom:9cqw; aspect-ratio:688/649 }
+.gai > img:first-child { position:absolute; left:0; bottom:-17cqw; width:100%; z-index:-1 }
+.ruoc { position:relative; height:52cqw; pointer-events:none }
+.ruoc > img { position:absolute; left:0; top:-3cqw; width:100% }
+.ruoc > img + img { top:auto; bottom:-4cqw }
+/* Mọi hình trong đoàn cùng một tỉ lệ: 1px tranh bằng .062cqw */
+.doan { position:absolute; inset:auto 0 5.4cqw }
+.doan > * { position:absolute; bottom:0; max-width:none }
+.doan > .roi { height:auto }
+.doan > :nth-child(1) { left:1cqw; width:15.1cqw }
+.doan > :nth-child(2) { left:16.5cqw; width:66cqw }
+.doan > :nth-child(3) { left:84.5cqw; width:14.3cqw }
+.doan > :nth-child(4) { left:104cqw; width:13.2cqw }
+.doan > :nth-child(5) { left:122cqw; width:13.5cqw }
+.doan > :nth-child(6) { left:140cqw; width:12.2cqw }
+.doan > :nth-child(7) { left:156cqw; width:13.5cqw }
+
+#bao-tin { margin:24cqw 0 6cqw; font-size:clamp(16px,4.7cqw,22px); font-style:italic; color:var(--nhat) }
+/* Dâu rể: hai tấm đứng so le, không viền, khổ 3:4. Mỗi tấm xếp chồng nhiều ảnh, motion.js lật lần lượt.
+   Ảnh đang chờ để opacity 0 chứ không ẩn hẳn, trình duyệt giữ sẵn nên lật xong không chớp trắng. */
+.couple { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:2cqw 3.4cqw; perspective:190cqw }
+.couple > canvas { position:absolute; inset:-9cqw; width:calc(100% + 18cqw); height:calc(100% + 18cqw); pointer-events:none; z-index:1 }
+.card { position:relative; aspect-ratio:3/4; transform-origin:50% 100% }
+.card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 20%; box-shadow:var(--bong); opacity:0; will-change:opacity }
+.card:not(.dang-lat) .truoc { opacity:1 }
+.bride { translate:0 6cqw }
+.couple p { font-size:clamp(15px,4.3cqw,21px); font-style:italic; color:var(--nhat); margin-top:1cqw }
+#vai-co-dau { translate:0 6cqw }
+.pair-names { margin-top:11cqw }
+.pair-names h3 { width:fit-content; font-size:min(11cqw,calc(184cqw/var(--chu-dai,16))); line-height:1.2; text-wrap:balance; text-align:left }
+.pair-names h3 ~ h3 { margin-left:auto; text-align:right }
+.dau-va { display:block; color:var(--ruou) }
+
+/* Lời mời và giờ làm lễ trên giấy đỏ rượu */
+.greeting { font-size:clamp(16px,4.7cqw,22px); line-height:1.5; padding-top:11cqw }
+#kinh-moi-tiec { font-size:10cqw }
+#khach-moi { font-size:8cqw; line-height:1.3; margin:.6cqw 0 1.8cqw; text-wrap:balance }
+.khay { width:50cqw; margin:7cqw auto 6cqw; filter:drop-shadow(0 1.2cqw 1.6cqw #2a060799) }
+#le-cuoi { font-size:clamp(16px,4.6cqw,22px) }
+.when { display:grid; grid-template-columns:1fr 32cqw 1fr; align-items:center; margin:3cqw -2cqw 4cqw; font-size:clamp(17px,5.4cqw,26px); line-height:1.3; color:var(--ruou) }
+.day { display:grid; border-inline:1px solid #e2bfae80; font-size:clamp(15px,4.4cqw,21px); line-height:1.5 }
+.day span:nth-child(2) { font-size:21cqw; line-height:1; margin:.4cqw 0 1cqw }
+.time,.year { white-space:nowrap }
+.lunar { font-style:italic; text-wrap:balance; color:var(--nhat) }
+.event-place { text-wrap:balance }
+
+/* Tiệc: mâm cỗ cưới */
+#tiec-cuoi { font-size:clamp(16px,4.6cqw,22px) }
+.hour { display:flex; justify-content:center; gap:3cqw; margin-top:2cqw; font-size:1.14em }
+.full-date { font-size:14.4cqw; line-height:1.16 }
+.co { margin:6cqw -5cqw 0 }
+.co img { width:100% }
+
+/* Lịch: ngày cưới đội nón lá */
+[data-vhc-wedding-calendar] { padding:15cqw 2cqw 0; background:none }
+.vhc-calendar-card h2 { font-size:9cqw; margin:0 0 4cqw; text-transform:none }
+.vhc-calendar-card table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:clamp(16px,4.7cqw,23px); line-height:1; font-variant-numeric:lining-nums tabular-nums }
+.vhc-calendar-card th { font-weight:inherit; font-style:italic; font-size:.86em; padding:0 0 2.6cqw; text-align:center; color:var(--nhat); border-bottom:1px solid #72171b40 }
+.vhc-calendar-card td { height:12cqw; padding:0 }
+.vhc-calendar-card tbody tr:first-child td { height:13cqw; padding-top:1.6cqw }
+.vhc-calendar-card :is(th,td):last-child { color:var(--ruou) }
+.vhc-calendar-card abbr { text-decoration:none }
+.vhc-calendar-card time[aria-current="date"] { position:relative; display:grid; place-items:center; margin:0 auto; font-size:1.5em; font-weight:560; color:var(--ruou) }
+.vhc-calendar-card time[aria-current="date"]::before { content:""; position:absolute; left:50%; bottom:88%; width:11.4cqw; aspect-ratio:892/535; translate:-50% 0; rotate:-7deg; background:url("../assets/images/non.webp") center/100% 100%; filter:drop-shadow(0 .5cqw .5cqw #54241e73) }
+
+/* Địa điểm */
+#dia-diem { padding-top:15cqw; font-size:clamp(16px,4.6cqw,22px); line-height:1.5 }
+#ten-dia-diem { display:block; margin-top:1.6cqw; font-size:1.2em; font-weight:460 }
+#dia-chi { font-style:italic; color:var(--nhat); text-wrap:balance }
+.venue { margin-top:6cqw; height:max(200px,62cqw); overflow:hidden; box-shadow:var(--bong) }
+.venue iframe { width:100%; height:100%; display:block; filter:sepia(.32) saturate(.8) }
+.directions,#mo-hop-mung,#xac-nhan button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:50px; padding:0 30px; color:#f7e9da; background:#72171b var(--giay-ruou); box-shadow:inset 0 0 0 4px #72171b,inset 0 0 0 5px #f7e9da80,0 .8cqw 1.8cqw #54241e59; font-size:clamp(16px,4.5cqw,21px); font-weight:440; transition:translate .2s }
+.directions { margin-top:5cqw }
+:is(.directions,#mo-hop-mung,#xac-nhan button):is(:hover,:focus-visible) { translate:0 -2px }
+:is(.directions,#mo-hop-mung,#xac-nhan button):active { translate:0 1px }
+
+/* Ảnh cưới: hai cột từ trên xuống, tấm thứ ba nằm ngang ở giữa. Không viền */
+#album { padding:18cqw 3.4cqw 40cqw }
+#tieu-de-album { font-size:14cqw; margin-bottom:6cqw }
+.photos { display:grid; grid-template-columns:1fr 1fr; gap:2cqw }
+.photos > * { width:100%; aspect-ratio:3/4 }
+.photos > :nth-child(5n+3) { grid-column:1/-1; aspect-ratio:3/2 }
+.photos img { object-fit:cover; cursor:zoom-in }
+.frame { position:relative; display:block; overflow:hidden; overflow:clip; transform-origin:50% 100% }
+.frame img { width:100%; height:100% }
+
+/* Hồi âm */
+#xac-nhan { display:grid; gap:4px }
+#loi-hoi-am { margin:-1cqw 0 2cqw; font-size:clamp(16px,4.5cqw,21px); font-style:italic; color:var(--nhat) }
+#xac-nhan :is(input,select,textarea) { width:100%; min-height:54px; margin:0; padding:16px 2px 12px; border:0; border-bottom:1px solid #72171b73; border-radius:0; color:var(--muc); background-color:transparent; font-size:17px; line-height:25px; text-align:left }
+#xac-nhan :is(input,select,textarea):focus-visible { outline:0; border-bottom-color:var(--ruou); box-shadow:0 1px 0 var(--ruou) }
+#xac-nhan ::placeholder { color:var(--nhat); opacity:1 }
+#xac-nhan select { appearance:none; padding-right:40px; background-image:linear-gradient(45deg,#0000 50%,var(--ruou) 50% 64%,#0000 64%),linear-gradient(-45deg,#0000 50%,var(--ruou) 50% 64%,#0000 64%); background-position:right 12px center,right 6px center; background-size:7px 7px; background-repeat:no-repeat }
+#xac-nhan select:invalid { color:var(--nhat) }
+#xac-nhan select option { color:var(--muc); background:var(--nga) }
+#xac-nhan textarea { display:block; resize:none; overflow:hidden }
+#xac-nhan button { width:100%; margin-top:20px }
+output { display:block; text-align:center; font-size:16px }
+#phan-hoi:empty { display:none }
+
+/* Mừng cưới: chiếc nón lật ngửa hứng phong bao */
+#mung-cuoi { padding-top:14cqw }
+.hung { position:relative; width:58cqw; margin:0 auto 6cqw; padding-top:18cqw; cursor:pointer }
+.hung img { position:relative; width:100%; filter:drop-shadow(0 1.2cqw 1.4cqw #54241e59) }
+/* Phong bao cắm vào lòng nón: vành trước là một tranh riêng đè lên trên */
+.hung i { position:absolute; left:12cqw; top:7cqw; width:15cqw; aspect-ratio:247/423; rotate:-15deg; background:url("../assets/images/phong-bao.webp") center/100% 100% }
+.hung i:nth-of-type(2) { left:30cqw; top:8cqw; rotate:16deg }
+.hung i:nth-of-type(3) { left:21cqw; top:4cqw; rotate:-2deg }
+.hung .vanh { position:absolute; left:0; bottom:0; filter:none }
+
+/* Lời kết: ngựa anh đi trước, võng nàng theo sau */
+#cam-on { position:relative; padding:0; margin-top:-10cqw; font-size:clamp(16px,4.7cqw,23px); line-height:1.5 }
+#cam-on h2 { font-size:11.6cqw }
+#loi-cam-on { width:82%; margin:2cqw auto 0; text-wrap:balance }
+.ve-chung { position:relative; height:112cqw; margin-top:-2cqw; overflow:hidden; overflow:clip }
+.ve-chung > * { position:absolute }
+.ve-chung .may { left:4cqw; top:9cqw }
+.ve-chung .may + .may { left:auto; right:3cqw; top:20cqw; width:22cqw }
+.lang-xa { left:-21cqw; bottom:7cqw; width:142cqw; max-width:none }
+.ve-chung::after { content:""; position:absolute; inset:auto 0 0; height:8cqw; background:#72171b var(--giay-ruou) }
+.vinh-quy { left:0; bottom:8cqw; width:100%; z-index:1 }
+.vinh-quy > * { position:absolute; bottom:0; left:5cqw; width:50cqw; max-width:none }
+.vinh-quy > * + * { left:57cqw; width:39.6cqw }
+
+/* Lớp vẽ rối giấy đè đúng chỗ ảnh gốc */
+.roi > canvas { position:absolute; left:-6%; top:-6%; width:112%; height:112%; max-width:none; pointer-events:none }
+.roi.song > img { visibility:hidden }
+.bay-giay { position:fixed; z-index:4; top:0; left:50%; width:var(--measure); height:100%; translate:-50%; pointer-events:none }
+
+dialog { border:0; overflow:visible; background:transparent; padding:0; max-width:100vw; max-height:100dvh }
+dialog::backdrop { background:#1f0d09f2 }
+.photo-viewer img { object-fit:contain; max-width:100vw; max-height:95dvh }
+.photo-viewer button { position:fixed; top:50%; right:12px; color:white; background:#20040799; font:32px/44px sans-serif; width:44px; border-radius:50% }
+.photo-viewer button:first-of-type { top:16px }
+.photo-viewer button:nth-of-type(2) { left:12px }
+.cameo { width:34px; aspect-ratio:1; overflow:hidden; border-radius:50%; flex:none }
+.cameo img { width:100%; height:100%; object-fit:cover; object-position:50% 12% }
+#hop-mung { width:min(386px,calc(100% - 28px)); max-height:calc(100dvh - 32px); overflow:hidden; color:var(--muc); background:var(--nga) var(--giay-nga); box-shadow:0 16px 60px #2a060780; font-size:16px; text-align:center }
+#hop-mung[open] { display:grid; grid-template-rows:auto minmax(0,1fr) }
+#hop-mung::backdrop { background:#2a0b0ac7 }
+.gift-head { position:relative; padding:18px 46px 16px; background:#72171b var(--giay-ruou) }
+.gift-head h2 { color:#f7e9da; font-size:30px }
+#dong-hop-mung { position:absolute; inset:0 0 auto auto; display:grid; place-items:center; width:48px; height:48px; color:#f7e9da; outline-offset:-6px }
+.gift-content { overflow:auto; overscroll-behavior:contain; padding:0 16px 20px }
+.gift-tabs { display:flex; justify-content:center; border-bottom:1px solid #72171b40 }
+.gift-tabs button { flex:1; display:flex; justify-content:center; align-items:center; gap:9px; min-height:62px; color:var(--nhat); outline-offset:-4px }
+.gift-tabs [aria-selected="true"] { color:var(--ruou); font-weight:500; box-shadow:inset 0 -2px var(--ruou) }
+.gift-tabs [aria-selected="false"] img { opacity:.7 }
+.recipient-info { padding-top:16px }
+.holder { font-size:21px; font-weight:460; color:var(--ruou) }
+.recipient-info img { width:min(215px,90%,max(150px,32dvh)); height:auto; max-height:44dvh; object-fit:contain; margin:12px auto 0; padding:8px; background:white }
+.account { margin-top:14px; font-weight:480; font-size:19px; letter-spacing:.03em; user-select:all }
+#qr-minh-hoa { margin:14px auto 0; color:var(--nhat); font-size:14px; text-wrap:balance }
+.gift-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:14px }
+.gift-actions > * { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:46px; font-weight:460; padding:8px 18px; background:#72171b; color:#f7e9da; outline-color:var(--ruou) }
+#chep-stk:not([hidden]) + #luu-qr { background:none; color:var(--ruou); padding-inline:6px }
+.gift-actions:not(:has(> :not([hidden]))),#bao-chep:empty { display:none }
+#bao-chep { margin-top:10px }
+
+.tools { position:fixed; inset:auto 0 max(22px,env(safe-area-inset-bottom)); width:var(--measure); margin:auto; padding:0 18px; display:flex; justify-content:space-between; z-index:5; pointer-events:none }
+.tools :is(button,a) { pointer-events:auto; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#72171b; box-shadow:0 0 0 1px #f7e9da59,0 3px 10px #2a060766; color:#f7e9da }
+.tools svg { width:22px; height:22px }
+#music-toggle[aria-pressed=true] .muted { display:none }
+#len-dau { transform:rotate(180deg) }
+#music-toggle.needs-tap { display:flex; width:auto; gap:6px; padding:0 15px 0 11px; border-radius:24px }
+#music-toggle.needs-tap::after { content:"Bật nhạc"; font-weight:480 }
+
+/* Trong Xưởng: mọi ô đứng yên để chọn và sửa trực tiếp */
+html:has(meta[name="vhc-editor-canvas"]) {
+  .tools,#hop-mung :is(.gift-tabs,.gift-actions,#qr-minh-hoa,#dong-hop-mung) { display:none }
+  .opening { display:flex }
+  #ten-doi { font-size:7.4cqw }
+  .card { display:grid; grid-template-columns:repeat(3,1fr); gap:1cqw; align-content:start; aspect-ratio:auto }
+  .card img { position:static; height:auto; aspect-ratio:3/4; opacity:1 }
+  .card img:first-child { grid-column:1/-1 }
+  #hop-mung { position:static; margin:3cqw auto; max-height:none; box-shadow:none }
+  #mung-dau { margin-top:20px; border-top:1px solid #72171b40 }
+}
+
+@keyframes openInvitation { from { opacity:1 } to { opacity:.999 } }
+@keyframes dung-canh { from { transform:translateY(26cqw) scale(1.12) } }
+@keyframes sen-vao { from { transform:translate(calc(var(--ben,-1)*26cqw),22cqw) scale(1.7) } }
+@keyframes hien-len { from { opacity:0; translate:0 4cqw } }
+@keyframes nhun { 50% { transform:translateY(4px) } }
+@keyframes dung-day { from { transform:rotateX(-88deg); filter:brightness(.7) } 70% { transform:rotateX(4deg) } }
+@keyframes roi-vao { from { translate:0 -50cqw; opacity:0; rotate:var(--nghieng,40deg) } 30% { opacity:1 } 80% { translate:0 1.6cqw } }
+@keyframes don-non { 40% { transform:scale(1.015,.96) } 70% { transform:scale(.995,1.015) } }
+@keyframes hien-so { from { opacity:0 } }
+@keyframes doi-non { from { opacity:0; transform:translateY(-13cqw) rotate(-22deg) } 65% { transform:translateY(.7cqw) rotate(3deg) } }
+@keyframes troi-may { to { translate:7cqw 0 } }
+@keyframes tay-cham { 50% { transform:translateY(-3px) rotate(-6deg) } }
+/* Giảm chuyển động: ảnh dâu rể đổi bằng cách mờ dần, không lật */
+@media (prefers-reduced-motion:reduce) { .card img { transition:opacity 1s } }
+@media (prefers-reduced-motion:no-preference) {
+  .motion { --ease:cubic-bezier(.21,.62,.23,1) }
+  .motion .opening.unseal { animation:openInvitation 2.1s linear both; background:none }
+  .motion .opening.co-man.unseal { animation-duration:2.95s }
+  .motion .unseal > :not(.man-mo) { transition:opacity .28s; opacity:0 }
+  .motion .sealed .opening:not(.unseal) > :is(h2,p,.recipient,button) { animation:hien-len 1.1s .1s var(--ease) backwards }
+  .motion .sealed .opening:not(.unseal) > #ngay-mo-dau { animation-delay:.3s }
+  .motion .sealed .opening:not(.unseal) > :is(.recipient,button) { animation-delay:.8s }
+  /* Cảnh bìa dựng dậy trong lúc mây đỏ mở ra */
+  .motion .sealed .opening:not(.unseal) ~ .cover .scene > * { animation-play-state:paused }
+  .motion .sealed .unseal ~ .cover .lang { animation:dung-canh 1.5s .45s var(--ease) both }
+  .motion .sealed .unseal ~ .cover .pair { animation:dung-canh 1.1s .4s var(--ease) both }
+  .motion .sealed .unseal ~ .cover .sen { animation:sen-vao 1.7s .55s var(--ease) both; transform-origin:0 100% }
+  .motion .sealed .unseal ~ .cover .sen + .sen { --ben:1; transform-origin:100% 100% }
+  .motion #mo-thiep svg { animation:tay-cham 1.5s ease-in-out infinite }
+  .motion .invitation:not(.sealed) .inscription > * { animation:hien-len 1.2s var(--ease) backwards }
+  .motion .invitation:not(.sealed) .names { animation-delay:.12s }
+  .motion .invitation:not(.sealed) #cau-tho-bia { animation-delay:.35s }
+  .motion .invitation:not(.sealed) .date { animation-delay:.55s }
+  .motion .next svg { animation:nhun 2.4s ease-in-out infinite }
+  .motion .may { animation:troi-may 19s ease-in-out infinite alternate }
+  .motion .may + .may { animation-duration:25s; animation-direction:alternate-reverse }
+  /* Chữ hiện nhẹ, tranh dựng dậy như sách nổi */
+  .motion .awaiting:not(:focus-within) { opacity:0 }
+  .motion .in-view:not(:focus-within) { animation:hien-len 1.1s var(--ease) backwards }
+  .motion .nam { opacity:0 }
+  .motion .bat { animation:dung-day 1.3s cubic-bezier(.3,.7,.4,1) both; transform-origin:50% 100% }
+  .motion .bride.bat { animation-delay:.22s }
+  .motion :is(.khay,.co,.hung) { transform-origin:50% 100% }
+  .motion :is(.to,.couple,.photos) { perspective:190cqw }
+  /* Đoàn rước: kèn trống đi đầu, qua hết thì kiệu hoa vào tới giữa tranh */
+  .motion .doan { transition:translate 8.5s cubic-bezier(.3,.34,.56,1) }
+  .motion .ruoc.cho .doan { translate:-128cqw 0 }
+  .motion .vinh-quy { transition:translate 5.5s cubic-bezier(.3,.34,.56,1) }
+  .motion .ve-chung.cho .vinh-quy { translate:-104cqw 0 }
+  /* Ngày trong lịch hiện chéo, cuối cùng chiếc nón đội lên ngày cưới */
+  .motion .vhc-calendar-card.in-view:not(:focus-within) { animation:none }
+  .motion .vhc-calendar-card.in-view :is(h2,thead) { animation:hien-len .8s .1s var(--ease) backwards }
+  .motion .vhc-calendar-card.in-view tbody td { animation:hien-so .6s calc(.2s + (var(--hang,0) + var(--cot,0))*.06s) var(--ease) backwards }
+  .motion .vhc-calendar-card.in-view time[aria-current="date"]::before { animation:doi-non .9s 1.3s cubic-bezier(.3,.8,.4,1) backwards }
+  .motion .vhc-calendar-card tr:nth-child(2) { --hang:1 }
+  .motion .vhc-calendar-card tr:nth-child(3) { --hang:2 }
+  .motion .vhc-calendar-card tr:nth-child(4) { --hang:3 }
+  .motion .vhc-calendar-card tr:nth-child(n+5) { --hang:4 }
+  .motion .vhc-calendar-card td:nth-child(2) { --cot:1 }
+  .motion .vhc-calendar-card td:nth-child(3) { --cot:2 }
+  .motion .vhc-calendar-card td:nth-child(4) { --cot:3 }
+  .motion .vhc-calendar-card td:nth-child(5) { --cot:4 }
+  .motion .vhc-calendar-card td:nth-child(6) { --cot:5 }
+  .motion .vhc-calendar-card td:nth-child(7) { --cot:6 }
+  .motion .frame.bat:nth-child(even) { animation-delay:.16s }
+  /* Phong bao rơi vào nón, nón nhún theo */
+  .motion .hung.cho > * { opacity:0 }
+  .motion .hung.roi-bao i { animation:roi-vao .95s .3s cubic-bezier(.4,.1,.7,1) backwards }
+  .motion .hung.roi-bao i:nth-of-type(2) { --nghieng:-36deg; animation-delay:.75s }
+  .motion .hung.roi-bao i:nth-of-type(3) { --nghieng:50deg; animation-delay:1.2s }
+  .motion .hung.roi-bao img { transform-origin:50% 100%; animation:don-non .45s 1.1s ease-out 3 }
+  .motion .ve-chung.nghi .may { animation-play-state:paused }
+  .motion dialog[open] { animation:hien-len .4s var(--ease) backwards }
+}
+
+/* Footer */
+[data-vhc-legacy-footer]{display:none!important}
+.vhc-invite-footer{box-sizing:border-box;position:relative;width:100%;min-height:49px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;background:#fbf9f5;color:#20252f;border-top:1px solid #ece3d9}
+.vhc-invite-footer [data-vhc-footer-logo]{box-sizing:border-box;display:block;width:28px;height:28px;object-fit:contain;flex:0 0 auto}
+.vhc-invite-footer [data-vhc-footer-brand]{display:block;margin:0;color:inherit;font:600 11px/1.35 system-ui,sans-serif;letter-spacing:.075em;white-space:nowrap;text-align:center}
+.vhc-invite-footer .vhc-footer-divider{height:15px;width:1px;flex:0 0 1px;background:#c5a776}
+.vhc-invite-footer .vhc-footer-socials{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.vhc-invite-footer a[data-vhc-footer-link]{display:grid;place-items:center;width:28px;height:30px;text-decoration:none;border-radius:5px;transition:background-color .18s}
+.vhc-invite-footer a[data-vhc-footer-link]:not([href]){display:none}
+.vhc-invite-footer a[data-vhc-footer-link]:hover,.vhc-invite-footer a[data-vhc-footer-link]:focus-visible{background:#ebdfd3;outline-offset:1px}
+.vhc-invite-footer a img{box-sizing:border-box;display:block;width:19px;height:19px;object-fit:contain}
+@media(max-width:540px){.vhc-invite-footer{padding-inline:58px 10px;gap:7px}}
+@media(max-width:340px){.vhc-invite-footer{padding-inline:54px 7px;gap:5px}.vhc-invite-footer [data-vhc-footer-brand]{font-size:10px;letter-spacing:.035em}.vhc-invite-footer .vhc-footer-socials{gap:1px}}</style>
+</head>
+
+
+/* Phản hồi xác nhận tham dự & danh sách lời chúc */
+#phan-hoi { margin-top:12px; color:var(--ruou); font-style:italic; line-height:1.45 }
+.wishes-list { margin:20px 0 0; padding:0; list-style:none; text-align:left; display:grid; gap:10px }
+.wishes-list:empty { display:none }
+.wishes-list li { padding:12px 14px; background:#fffaf4; border-left:3px solid var(--ruou); box-shadow:0 .4cqw 1cqw #54241e1a; font-size:15px; line-height:1.45 }
+.wishes-list strong { color:var(--ruou); font-weight:500 }
+.wishes-list small { color:var(--nhat); font-style:italic; margin-left:6px }
+.wishes-list p { margin-top:4px; color:var(--muc) }

@@ -1,891 +1,351 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="motion">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thế Anh &amp; Bích Ngọc — Wedding Invitation</title>
-  <meta
-    name="description"
-    content="Thân mời bạn đến chung vui trong ngày trọng đại của Tăng Thế Anh &amp; Lê Bích Ngọc."
-  />
-
-  <!-- Favicon SVG Song Hỷ -->
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 114' fill='none' stroke='%23861b27' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='100' height='114' rx='12' fill='%23f5e9db' stroke='none'/%3E%3Crect x='6' y='7' width='88' height='100' rx='10' ry='10' stroke-width='2.8'/%3E%3Cline x1='31' y1='15.5' x2='31' y2='38' stroke-width='4.2'/%3E%3Cline x1='69' y1='15.5' x2='69' y2='38' stroke-width='4.2'/%3E%3Cline x1='14' y1='29.5' x2='86' y2='29.5' stroke-width='4.2'/%3E%3Cline x1='18' y1='38.5' x2='44' y2='38.5' stroke-width='4.2'/%3E%3Cline x1='56' y1='38.5' x2='82' y2='38.5' stroke-width='4.2'/%3E%3Cpath d='M18 60.5V48a3.5 3.5 0 0 1 3.5-3.5h19A3.5 3.5 0 0 1 44 48v10.5' stroke-width='4.2'/%3E%3Cline x1='31' y1='50.5' x2='31' y2='66.5' stroke-width='4.2'/%3E%3Cpath d='M56 58.5V48a3.5 3.5 0 0 1 3.5-3.5h19A3.5 3.5 0 0 1 82 48v14.5' stroke-width='4.2'/%3E%3Cline x1='69' y1='50.5' x2='69' y2='66.5' stroke-width='4.2'/%3E%3Cline x1='16' y1='67' x2='84' y2='67' stroke-width='4.2'/%3E%3Crect x='18' y='74' width='26' height='18.5' rx='4.2' ry='4.2' stroke-width='4.2'/%3E%3Crect x='56' y='74' width='26' height='18.5' rx='4.2' ry='4.2' stroke-width='4.2'/%3E%3C/svg%3E"
-  />
-
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Thế Anh &amp; Bích Ngọc — Wedding Invitation" />
-  <meta
-    property="og:description"
-    content="Thân mời bạn tới chung vui trong ngày trọng đại của Tăng Thế Anh &amp; Lê Bích Ngọc (16–19/01/2027)."
-  />
-  <meta property="og:image" content="assets/images/hero/og-cover.jpg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="theme-color" content="#f7ede0" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
-    rel="stylesheet"
-  />
-
-  <link rel="preload" as="font" type="font/otf" href="assets/fonts/svn-bonvoyage.otf?v=v14" crossorigin />
-  <link rel="preload" as="image" href="assets/template/toned/giay-soi-nga-570.webp?v=v21" />
-  <link rel="preload" as="image" href="assets/template/toned/giay-soi-do-ruou-570.webp?v=v21" />
-
-  <link rel="stylesheet" href="css/tokens.css?v=v21" />
-  <link rel="stylesheet" href="css/base.css?v=v21" />
-  <link rel="stylesheet" href="css/sections.css?v=v21" />
-  <script>
-    if (new URLSearchParams(window.location.search).get("open") === "1") {
-      document.documentElement.classList.add("skip-premiere");
-    }
-  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6D1830">
+  <meta name="description" content="Thiệp cưới online Nón Lá Che Duyên — Trân trọng kính mời Quý khách đến dự lễ thành hôn và chung vui cùng hai gia đình.">
+  <meta property="og:title" content="Nón Lá Che Duyên · Thiệp mời lễ thành hôn">
+  <meta property="og:description" content="Trân trọng kính mời Quý khách đến dự lễ thành hôn và chung vui cùng hai gia đình chúng tôi.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:image" content="assets/images/og-cover.jpg">
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <title>Nón Lá Che Duyên · Thiệp mời lễ thành hôn</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="premiere-locked">
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="mui-ten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 9l7 7 7-7"></path>
+      </symbol>
+      <symbol id="cham-tay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11.500V5a1.600 1.600 0 0 1 3.200 0v5.200l4.900 1.100a2.300 2.300 0 0 1 1.800 2.600l-.7 4.100a3.200 3.200 0 0 1-3.100 2.600h-3.300a3.200 3.200 0 0 1-2.500-1.200l-3.700-4.700c-1.300-1.700.8-3.300 2.100-2z"></path><path d="M6.200 7.600a4.600 4.600 0 1 1 8.800 0"></path>
+      </symbol>
+    </defs>
+  </svg>
 
-  <!-- Cụm icon nổi góc dưới phải: Mừng cưới (chỉ hiện cuối trang), Về đầu thiệp & Nhạc nền -->
-  <div class="floating-controls" aria-label="Điều khiển nhanh">
-    <button
-      type="button"
-      class="float-fab float-fab--gift"
-      id="gift-fab"
-      data-open-gift=""
-      aria-label="Mừng cưới từ xa"
-      title="Quà mừng cưới"
-      aria-hidden="true"
-      tabindex="-1"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="5.5" width="18" height="13" rx="2" />
-        <path d="M3.5 7l8.5 6 8.5-6" />
-      </svg>
-    </button>
-    <a
-      href="#hero"
-      class="float-fab float-fab--top"
-      id="back-to-top"
-      aria-label="Về đầu thiệp"
-      title="Về đầu thiệp"
-      aria-hidden="true"
-      tabindex="-1"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 19V5M6 11l6-6 6 6" />
-      </svg>
-    </a>
-    <button
-      type="button"
-      class="music-fab"
-      id="music-toggle"
-      aria-label="Bật nhạc nền"
-      aria-pressed="false"
-      title="Bật nhạc"
-    >
-      <span class="music-fab__icon" aria-hidden="true">♫</span>
-      <span class="music-fab__bars" aria-hidden="true"><span></span><span></span><span></span></span>
-    </button>
-  </div>
+  <div class="invitation sealed">
+    <section id="mo-dau" class="opening" aria-label="Mở thiệp">
+      <div class="mat-non" aria-hidden="true">
+        <img src="assets/images/mat-non.webp" alt="">
+        <img src="assets/images/giay-ruou.webp" alt="" hidden>
+      </div>
+      <h2 id="tieu-de-thiep">Thiệp mời</h2>
+      <p id="ten-doi">Văn Hải &amp; Bích Trâm</p>
+      <p id="ngay-mo-dau">01.10.2026</p>
+      <div class="recipient">
+        <p id="kinh-moi">Trân trọng kính mời</p>
+        <h2 id="nguoi-nhan">Quý khách</h2>
+      </div>
+      <button id="mo-thiep" type="button" aria-controls="bia">
+        <svg aria-hidden="true"><use href="#cham-tay"></use></svg>
+        <span>Chạm để mở thiệp</span>
+      </button>
+    </section>
 
-  <!-- =====================================================================
-       CẢNH 0: MÀN MỞ THIỆP POP-UP 3D (CHỈ 1 NÚT "MỞ THIỆP →")
-       ===================================================================== -->
-  <div
-    class="premiere-overlay"
-    id="premiere-overlay"
-    data-phase="closed"
-    aria-label="Mở thiệp cưới Thế Anh và Bích Ngọc"
-  >
-    <div class="premiere-book welcome">
-      <div class="invitation-back" aria-hidden="true"></div>
-      <div class="red-board" aria-hidden="true"></div>
-
+    <section id="bia" class="cover" aria-label="Bìa thiệp" inert>
       <div class="scene">
-        <div class="card-shadow"></div>
-        <div class="paper-camera">
-          <div class="paper-hinge">
-            <div class="paper-lid">
-              <div class="lid-face lid-outside" aria-hidden="true">
-                <img class="cover-eave" src="assets/template/toned/mai-hien-cover-gold.webp?v=v21" alt="" width="690" height="460" fetchpriority="high" />
-                <svg class="cover-rule cover-rule-top" viewBox="0 0 160 100" fill="none">
-                  <path d="M1 99V12h24V1h134 M7 62V19h12V7h114 M13 13h10v10H13z" />
-                </svg>
-                <svg class="cover-rule cover-rule-bottom" viewBox="0 0 160 100" fill="none">
-                  <path d="M1 99V12h24V1h134 M7 62V19h12V7h114 M13 13h10v10H13z" />
-                </svg>
-                <img class="cover-hy" src="assets/template/song-hy.svg?v=v14" alt="" fetchpriority="high" />
-              </div>
-
-              <div class="floor-fold">
-                <div class="paper-surface">
-                  <div class="paper-edge" aria-hidden="true"><div class="paper-edge-shadow"></div></div>
-                  <div class="paper-floor">
-                    <svg class="floor-ink" viewBox="0 0 400 34" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                      <path d="M9 7v23h382V7" />
-                      <path class="fine-line" d="M14 12v14h372V12M9 19h24v14m358-11h-24v14M14 12h12v14m360-13h-12v14" />
-                    </svg>
-                  </div>
-                  <div class="paper-underlay"></div>
-                  <div class="hinge-crease"></div>
-                </div>
-                <div class="floor-shadow"></div>
-
-                <div class="trays-layer">
-                  <div class="tray-fold tray-left">
-                    <img class="model tray-stand" src="assets/template/tray-stand.webp?v=v14" alt="" />
-                    <img class="model tray-cover" src="assets/template/tray-cover-paper.webp?v=v14" alt="" />
-                  </div>
-                  <div class="tray-fold tray-right">
-                    <img class="model tray-stand" src="assets/template/tray-stand.webp?v=v14" alt="" />
-                    <img class="model tray-cover" src="assets/template/tray-cover-paper.webp?v=v14" alt="" />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="paper-back">
-              <header class="welcome-heading">
-                <p class="eyebrow">Thiệp cưới</p>
-                <h1 class="names welcome-names" aria-label="Thế Anh và Bích Ngọc">
-                  <span id="opener-groom-name">Thế Anh</span>
-                  <span id="opener-bride-name">Bích Ngọc</span>
-                </h1>
-              </header>
-            </div>
-
-            <div class="paper-props">
-              <div class="couple-shadow" aria-hidden="true"></div>
-              <div class="eave-hinge">
-                <img class="model eave" src="assets/template/eave-paper.webp?v=v14" alt="" />
-              </div>
-              <div class="couple-layer">
-                <div class="figure-fold couple-fold">
-                  <div class="linked-couple">
-                    <img class="model veil" src="assets/template/veil.webp?v=v14" alt="" />
-                    <img class="model bride-tail" src="assets/template/bride-tail.webp?v=v14" alt="" />
-                    <img class="model groom-tail" src="assets/template/groom-tail.webp?v=v14" alt="" />
-                    <span class="model couple-hai couple-hai-bride couple-hai-bride-far" aria-hidden="true"></span>
-                    <span class="model couple-hai couple-hai-bride couple-hai-bride-near" aria-hidden="true"></span>
-                    <div class="couple-step couple-step-back">
-                      <img class="model couple-cuff" src="assets/template/welcome-couple-inner-arm.webp?v=v14" width="760" height="1077" alt="" />
-                      <span class="model couple-hai couple-hai-back" aria-hidden="true"></span>
-                    </div>
-                    <div class="couple-step couple-step-front">
-                      <img class="model couple-cuff" src="assets/template/welcome-couple-inner-arm.webp?v=v14" width="760" height="1077" alt="" />
-                      <span class="model couple-hai couple-hai-front" aria-hidden="true"></span>
-                    </div>
-                    <img class="model couple-cutout" src="assets/template/welcome-couple-inner-arm.webp?v=v14" width="760" height="1077" alt="" />
-                  </div>
-
-                  <div class="entering-figure entering-bride">
-                    <img class="model veil" src="assets/template/veil.webp?v=v14" alt="" />
-                    <div class="entering-pose">
-                      <span class="entering-foot far-foot"></span>
-                      <span class="entering-foot near-foot"></span>
-                      <img class="model entering-body" src="assets/template/bride-paper.webp?v=v14" width="512" height="1050" alt="" />
-                    </div>
-                  </div>
-                  <div class="entering-figure entering-groom">
-                    <div class="entering-pose">
-                      <span class="entering-foot far-foot"></span>
-                      <span class="entering-foot near-foot"></span>
-                      <img class="model entering-body" src="assets/template/groom-paper.webp?v=v14" width="400" height="1050" alt="" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+        <i class="may" aria-hidden="true"></i>
+        <i class="may" aria-hidden="true"></i>
+        <i class="may" aria-hidden="true"></i>
+        <div class="lang">
+          <img src="assets/images/lang-que.webp" alt="" data-roi="lang-que" loading="eager">
+        </div>
+        <div class="pair">
+          <img id="anh-doi" src="assets/images/doi-tre.webp" alt="Cô dâu áo ngũ thân ngà và chú rể áo tấc đỏ rượu cùng nâng một đóa sen" fetchpriority="high" data-roi="doi-tre" loading="eager">
+        </div>
+        <svg class="quai" aria-hidden="true"><path d=""></path><path d=""></path></svg>
+        <img class="non" src="assets/images/non.webp" alt="" fetchpriority="high">
+        <div class="en" aria-hidden="true" hidden><i></i><img src="assets/images/chim-en.webp" alt=""><i></i></div>
+        <div class="en" aria-hidden="true" hidden><i></i><img src="assets/images/chim-en.webp" alt=""><i></i></div>
+        <img class="sen" src="assets/images/sen-trai.webp" alt="" data-roi="sen-trai" loading="eager">
+        <img class="sen" src="assets/images/sen-phai.webp" alt="" data-roi="sen-phai" loading="eager">
+      </div>
+      <div class="inscription">
+        <h1 id="ten-le" tabindex="-1">Lễ thành hôn</h1>
+        <div class="names">
+          <span id="chu-re" data-default="Quang Minh">Văn Hải</span>
+          <i aria-hidden="true">&amp;</i>
+          <span id="co-dau" data-default="Thanh Trúc">Bích Trâm</span>
+        </div>
+        <p id="cau-tho-bia">Nón này che nắng che mưa<br>Che đôi ta đến khi vừa trăm năm</p>
+        <div class="date">
+          <span id="thu-cuoi">Thứ năm</span>
+          <span id="ngay-cuoi">01.10.2026</span>
         </div>
       </div>
+      <a class="next" href="#gia-dinh" aria-label="Xem tiếp thiệp mời"><svg aria-hidden="true"><use href="#mui-ten"></use></svg></a>
+    </section>
 
-      <div class="guest-block">
-        <p class="eyebrow" id="premiere-lead">Trân trọng kính mời</p>
-        <p id="premiere-guest" class="custom-guest-name">Bạn &amp; Người Thương</p>
+    <section id="gia-dinh" class="to nga" aria-label="Hai bên gia đình và cô dâu chú rể">
+      <h2 id="tieu-de-gia-dinh">Hai bên gia đình</h2>
+      <div class="houses">
+        <div class="ho trai">
+          <img class="nha" src="assets/images/nha-trai.webp" alt="" data-roi="nha-trai">
+          <h3 id="ben-nha-trai">Nhà trai</h3>
+          <p id="bo-re">Ông Nguyễn Văn Thành</p>
+          <p id="me-re">Bà Trần Thị Hạnh</p>
+          <address id="nha-trai">Việt Trì, Phú Thọ</address>
+        </div>
+        <div class="ruoc" aria-hidden="true">
+          <img src="assets/images/duong-nha-trai.webp" alt="">
+          <img src="assets/images/duong-ruoc.webp" alt="">
+          <div class="doan">
+            <img src="assets/images/ruoc-long.webp" alt="" data-roi="ruoc-long">
+            <img src="assets/images/kieu-hoa.webp" alt="" data-roi="kieu-hoa">
+            <img src="assets/images/ruoc-trap.webp" alt="" data-roi="ruoc-trap">
+            <img src="assets/images/ruoc-cau.webp" alt="" data-roi="ruoc-cau">
+            <img src="assets/images/ruoc-banh.webp" alt="" data-roi="ruoc-banh">
+            <img src="assets/images/ruoc-trong.webp" alt="" data-roi="ruoc-trong">
+            <img src="assets/images/ruoc-ken.webp" alt="" data-roi="ruoc-ken">
+          </div>
+        </div>
+        <div class="ho gai">
+          <img src="assets/images/duong-nha-gai.webp" alt="">
+          <img class="nha" src="assets/images/nha-gai.webp" alt="" data-roi="nha-gai">
+          <h3 id="ben-nha-gai">Nhà gái</h3>
+          <p id="bo-dau">Ông Lê Đức Bình</p>
+          <p id="me-dau">Bà Phạm Thị Lan</p>
+          <address id="nha-gai">Đoan Hùng, Phú Thọ</address>
+        </div>
       </div>
+      <p id="bao-tin">Trân trọng báo tin lễ thành hôn của</p>
+      <div class="couple">
+        <figure class="card groom">
+          <img id="anh-chu-re" class="truoc" src="assets/images/chu-re-1.webp" alt="Chú rể áo tấc đỏ rượu, khăn đóng, cầm lá thư hồng" loading="lazy">
+          <img id="anh-chu-re-2" src="assets/images/chu-re-2.webp" alt="Chú rể áo tấc trắng mỉm cười nhìn sang cô dâu" loading="lazy">
+          <img id="anh-chu-re-3" src="assets/images/chu-re-3.webp" alt="Chú rể áo tấc ngà nâng búp sen trước vầng trăng" loading="lazy">
+          <img id="anh-chu-re-4" src="assets/images/chu-re-4.webp" alt="Chú rể che ô giấy giữa đầm sen" loading="lazy">
+        </figure>
+        <figure class="card bride">
+          <img id="anh-co-dau" class="truoc" src="assets/images/co-dau-1.webp" alt="Cô dâu áo ngũ thân ngà, khăn vấn cài sen, ôm chiếc nón lá" loading="lazy">
+          <img id="anh-co-dau-2" src="assets/images/co-dau-2.webp" alt="Cô dâu khăn vành đỏ rượu cười nhìn sang chú rể" loading="lazy">
+          <img id="anh-co-dau-3" src="assets/images/co-dau-3.webp" alt="Cô dâu áo ngũ thân đỏ rượu, khăn vành, cầm quạt giấy" loading="lazy">
+          <img id="anh-co-dau-4" src="assets/images/co-dau-4.webp" alt="Cô dâu áo ngũ thân trắng cầm quạt giữa đầm sen" loading="lazy">
+        </figure>
+        <p id="vai-chu-re">Trưởng nam</p>
+        <p id="vai-co-dau">Út nữ</p>
+      </div>
+      <div class="pair-names">
+        <h3 id="ten-day-du-re">Lê Văn Hải</h3>
+        <i class="dau-va" role="img" aria-label="và">&amp;</i>
+        <h3 id="ten-day-du-dau">Võ Thị Bích Trâm</h3>
+      </div>
+    </section>
 
-      <button type="button" class="open" id="premiere-play-btn">Mở thiệp</button>
+    <div class="to ruou">
+      <section id="loi-moi" class="greeting" aria-label="Lời mời">
+        <h2 id="kinh-moi-tiec">Trân trọng kính mời</h2>
+        <p id="khach-moi">Quý khách</p>
+        <p id="loi-moi-tiec">Đến dự lễ thành hôn và chung vui<br>cùng hai gia đình chúng tôi.</p>
+      </section>
+      <img class="khay" src="assets/images/khay-trau.webp" alt="" width="510" height="450" loading="lazy">
+      <section id="le-cuoi" aria-label="Lễ thành hôn">
+        <h2 id="tieu-de-le">Lễ thành hôn</h2>
+        <p id="vao-luc">Vào lúc</p>
+        <div class="when">
+          <span class="time" id="gio-le">09:00</span>
+          <div class="day">
+            <span id="thu-le">Thứ năm</span>
+            <span id="ngay-lam-le">01</span>
+            <span id="thang-le">Tháng 10</span>
+          </div>
+          <span class="year" id="nam-le">Năm 2026</span>
+        </div>
+        <p class="lunar" id="am-lich-le" hidden></p>
+        <p class="event-place" id="noi-le">Tại tư gia nhà trai</p>
+      </section>
     </div>
-  </div>
 
-  <!-- =====================================================================
-       CUỐN THIỆP SCROLL-DRIVEN 10 CẢNH TỐI GIẢN (KHÔNG QUICK MENU / FOOTER DƯ)
-       ===================================================================== -->
-  <div class="storybook-shell" id="storybook-shell">
-    <main id="storybook-main" class="invitation-book">
-      <!-- 01. ẢNH CƯỚI (#hero) -->
-      <section class="story-track story-track--hero" id="hero">
-        <article class="story-card ivory-surface story-card--hero">
-          <header class="hero-meta">
-            <p id="hero-eyebrow">SAVE THE DATE</p>
-            <time id="hero-date">19 · 01 · 2027</time>
-          </header>
-
-          <div class="portrait-display">
-            <figure class="portrait-mount">
-              <img
-                id="hero-img"
-                src="assets/images/hero/hero-main.webp"
-                alt="Tăng Thế Anh &amp; Lê Bích Ngọc"
-                fetchpriority="high"
-                decoding="async"
-              />
-            </figure>
-            <img
-              class="hero-joinery"
-              src="assets/template/toned/cham-go-goc-phai-ivory.webp?v=v21"
-              alt=""
-              width="480"
-              height="123"
-              decoding="async"
-            />
-          </div>
-
-          <img
-            class="hero-engraving"
-            src="assets/template/toned/mai-hien-cham-go-hero.webp?v=v21"
-            alt=""
-            width="690"
-            height="460"
-            decoding="async"
-          />
-
-          <h2 class="names hero-names" aria-label="Thế Anh và Bích Ngọc">
-            <span id="hero-groom-name">Thế Anh</span>
-            <span id="hero-bride-name">Bích Ngọc</span>
-          </h2>
-        </article>
+    <div class="to nga sau-ruou">
+      <section id="tiec-cuoi" aria-label="Tiệc mừng lễ thành hôn">
+        <h2 id="tieu-de-tiec">Tiệc mừng lễ thành hôn</h2>
+        <div class="hour"><span id="gio-tiec">11:00</span><span id="thu-tiec">Thứ năm</span></div>
+        <p class="full-date" id="ngay-dai-tiec">01.10.2026</p>
+        <p class="lunar" id="am-lich-tiec" hidden></p>
+        <p class="event-place" id="noi-tiec">Tại tư gia nhà trai</p>
+        <div class="co">
+          <img src="assets/images/an-co.webp" alt="Họ hàng quây quần nâng chén bên mâm cỗ cưới" width="1228" height="822" loading="lazy" data-roi="an-co">
+        </div>
       </section>
 
-      <!-- 02. LỜI MỜI (#loi-moi) -->
-      <section class="story-track story-track--stage" id="loi-moi">
-        <article class="story-card ivory-surface porch-page">
-          <header class="porch-copy">
-            <h2 class="eyebrow" id="hero-guest-lead">TRÂN TRỌNG KÍNH MỜI</h2>
-            <p class="porch-guest" id="hero-guest-name">Bạn &amp; Người Thương</p>
-            <p class="porch-message" id="hero-subtitle-tag">
-              Đến chung vui cùng gia đình trong ngày trọng đại của hai chúng mình.
-            </p>
-          </header>
-
-          <figure class="porch-art" aria-hidden="true">
-            <div class="porch-stage">
-              <img class="porch-road" src="assets/template/toned/loi-moi-bac-giay-couple.webp?v=v21" alt="" decoding="async" />
-              <div class="porch-lantern-glow"></div>
-              <img
-                class="porch-eave"
-                src="assets/template/toned/loi-moi-mai-hien-ivory.webp?v=v21"
-                alt=""
-                decoding="async"
-              />
-              <div class="porch-door-light"></div>
-              <div class="porch-doorway">
-                <img class="porch-jamb porch-jamb-left" src="assets/template/toned/khung-doc-couple.webp?v=v21" alt="" decoding="async" />
-                <img class="porch-jamb porch-jamb-right" src="assets/template/toned/khung-doc-couple.webp?v=v21" alt="" decoding="async" />
-                <img class="porch-lintel" src="assets/template/toned/nguong-cua-couple.webp?v=v21" alt="" decoding="async" />
-                <div class="porch-leaf">
-                  <img src="assets/template/toned/loi-moi-canh-cua-wine.webp?v=v21" alt="" decoding="async" />
-                </div>
-              </div>
-              <img
-                class="porch-lantern"
-                src="assets/template/toned/loi-moi-den-hy-wine.webp?v=v21"
-                alt=""
-                decoding="async"
-              />
-              <img
-                class="porch-couple"
-                src="assets/template/toned/loi-moi-dau-re-chinh-dien-couple.webp?v=v21"
-                alt=""
-                decoding="async"
-              />
-            </div>
-          </figure>
-        </article>
+      <section id="vhc-wedding-calendar" aria-label="Lịch ngày cưới" data-vhc-wedding-calendar="2026-10-01">
+        <div class="vhc-calendar-card">
+          <h2 id="vhc-wedding-calendar-title">Tháng 10 – 2026</h2>
+          <table aria-labelledby="vhc-wedding-calendar-title">
+            <thead>
+              <tr>
+                <th scope="col"><abbr title="Thứ hai">T2</abbr></th>
+                <th scope="col"><abbr title="Thứ ba">T3</abbr></th>
+                <th scope="col"><abbr title="Thứ tư">T4</abbr></th>
+                <th scope="col"><abbr title="Thứ năm">T5</abbr></th>
+                <th scope="col"><abbr title="Thứ sáu">T6</abbr></th>
+                <th scope="col"><abbr title="Thứ bảy">T7</abbr></th>
+                <th scope="col"><abbr title="Chủ nhật">CN</abbr></th>
+              </tr>
+            </thead>
+            <tbody id="vhc-wedding-calendar-body">
+              <tr><td></td><td></td><td></td><td><time datetime="2026-10-01" aria-current="date" aria-label="Ngày cưới 1/10/2026">1</time></td><td>2</td><td>3</td><td>4</td></tr>
+              <tr><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td></tr>
+              <tr><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td></tr>
+              <tr><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td></tr>
+              <tr><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <!-- 03. HAI BÊN GIA ĐÌNH (#gia-dinh) -->
-      <section class="story-track story-track--stage" id="gia-dinh">
-        <article class="story-card ivory-surface family-page">
-          <h2 class="family-title">Hai bên gia đình</h2>
-
-          <div class="family-house family-groom">
-            <h3 id="fam-groom-title">NHÀ TRAI</h3>
-            <p id="fam-groom-father">Ông Tăng Thế Dũng</p>
-            <p id="fam-groom-mother">Bà Hoàng Thị Quy</p>
-            <p class="family-origin" id="fam-groom-addr">Số 362, Tỉnh lộ 526, Hưng Lộc, Vạn Lộc, Thanh Hóa</p>
+      <section id="dia-diem" aria-label="Địa điểm tổ chức">
+        <div class="place">
+          <h2 id="tieu-de-dia-diem">Địa điểm tổ chức</h2>
+          <strong id="ten-dia-diem">Tư gia nhà trai</strong>
+          <div id="dia-chi">Hùng Vương, Việt Trì, Phú Thọ</div>
+          <a id="nut-chi-duong" class="directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=H%C3%B9ng+V%C6%B0%C6%A1ng%2C+Vi%E1%BB%87t+Tr%C3%AC%2C+Ph%C3%BA+Th%E1%BB%8D" rel="noopener noreferrer" target="_blank">Xem chỉ đường</a>
+        </div>
+        <div class="venue">
+          <div data-vhc-map="" data-vhc-map-venue="Tư gia nhà trai" data-vhc-map-address="Hùng Vương, Việt Trì, Phú Thọ" aria-label="Bản đồ địa điểm cưới" id="vhc-map-placeholder" style="display:flex;flex-direction:column;width:100%;height:100%;box-sizing:border-box;background:#f5efeb;color:#6f4040;text-align:center">
+            <iframe id="ban-do-iframe" title="Bản đồ địa điểm cưới" src="https://www.google.com/maps/embed?pb=%211m18%211m12%211m3%211d3716.599461868454%212d105.3806903%213d21.3268375%212m3%211f0%212f0%213f0%213m2%211i1024%212i768%214f13.1%213m3%211m2%211s0x31348d4bfcbfadd3%3A0xefe3325061012549%212zSMO5bmcgVsawxqFuZywgUGjDuiBUaOG7jSwgVmnhu4d0IE5hbQ%215e0%213m2%211svi%212s%214v1797156405097%215m2%211svi%212s" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;min-height:0;display:block;border:0"></iframe>
           </div>
+        </div>
+      </section>
+    </div>
 
-          <div class="procession-stage" aria-hidden="true">
-            <img
-              class="procession-bank"
-              src="assets/template/toned/procession-base.webp?v=v21"
-              alt=""
-              width="840"
-              height="579"
-              decoding="async"
-            />
-            <img
-              class="procession-scenery procession-home procession-home-left"
-              src="assets/template/toned/nha-gai-canh-ruoc-cream.webp?v=v21"
-              alt=""
-              width="560"
-              height="415"
-              decoding="async"
-            />
-            <img
-              class="procession-scenery procession-home procession-home-right"
-              src="assets/template/toned/nha-trai-canh-ruoc-cream.webp?v=v21"
-              alt=""
-              width="580"
-              height="441"
-              decoding="async"
-            />
-            <img
-              class="procession-scenery procession-trees procession-tree-left"
-              src="assets/template/toned/cau-nha-gai-cream.webp?v=v21"
-              alt=""
-              width="219"
-              height="452"
-              decoding="async"
-            />
-            <img
-              class="procession-scenery procession-trees procession-tree-right"
-              src="assets/template/toned/cau-nha-trai-cream.webp?v=v21"
-              alt=""
-              width="253"
-              height="478"
-              decoding="async"
-            />
-            <img
-              class="procession-scenery procession-bridge"
-              src="assets/template/toned/cau-vom-giay-cream.webp?v=v21"
-              alt=""
-              width="600"
-              height="175"
-              decoding="async"
-            />
+    <section id="album" class="to ruou" aria-label="Album ảnh cưới">
+      <h2 id="tieu-de-album">Ảnh cưới</h2>
+      <div class="photos">
+        <img id="anh-1" src="assets/images/album-1.webp" alt="Dâu rể áo dài trắng che chung chiếc ô giữa đầm sen" loading="lazy" role="button" tabindex="0">
+        <img id="anh-2" src="assets/images/album-2.webp" alt="Cô dâu ôm bó sen tựa vai chú rể" loading="lazy" role="button" tabindex="0">
+        <img id="anh-3" src="assets/images/album-3.webp" alt="Dâu rể dạo giữa đầm sen" loading="lazy" role="button" tabindex="0">
+        <img id="anh-4" src="assets/images/album-4.webp" alt="Dâu rể áo dài, khăn vấn bên hoa sen" loading="lazy" role="button" tabindex="0">
+        <img id="anh-5" src="assets/images/album-5.webp" alt="Cô dâu cầm bó sen, chú rể che ô" loading="lazy" role="button" tabindex="0">
+      </div>
+    </section>
 
-            <div class="procession-mover">
-              <div class="procession-group">
-                <span class="procession-shadow"></span>
-                <img class="carrier carrier-back" src="assets/template/toned/nguoi-ruoc-sau-cream.webp?v=v21" alt="" decoding="async" />
-                <div class="palanquin-group">
-                  <img class="palanquin-pole" src="assets/template/toned/don-khieng-wine.webp?v=v21" alt="" decoding="async" />
-                  <div class="palanquin-cabin">
-                    <img
-                      class="palanquin"
-                      src="assets/template/toned/kieu-qua-cau-wine.webp?v=v21"
-                      alt=""
-                      width="430"
-                      height="480"
-                      decoding="async"
-                    />
-                    <img class="palanquin-curtain curtain-left" src="assets/template/toned/rem-kieu-trai-cream.webp?v=v21" alt="" decoding="async" />
-                    <img class="palanquin-curtain curtain-right" src="assets/template/toned/rem-kieu-phai-cream.webp?v=v21" alt="" decoding="async" />
-                  </div>
-                </div>
-                <img class="carrier carrier-front" src="assets/template/toned/nguoi-ruoc-truoc-cream.webp?v=v21" alt="" decoding="async" />
-              </div>
-            </div>
-          </div>
-
-          <div class="family-house family-bride">
-            <h3 id="fam-bride-title">NHÀ GÁI</h3>
-            <p id="fam-bride-father">Ông Lê Văn Thêu</p>
-            <p id="fam-bride-mother">Bà Nguyễn Thị Lam</p>
-            <p class="family-origin" id="fam-bride-addr">Số 136, Tỉnh lộ 526, Minh Lộc, Vạn Lộc, Thanh Hóa</p>
-          </div>
-        </article>
+    <div class="to nga sau-ruou">
+      <section id="hoi-am" aria-label="Xác nhận tham dự và lời chúc">
+        <form id="xac-nhan">
+          <h2 id="tieu-de-hoi-am">Xác nhận tham dự</h2>
+          <p id="loi-hoi-am">và gửi lời chúc đến cô dâu chú rể</p>
+          <input id="ten-khach" aria-label="Tên của bạn" placeholder="Tên của bạn là?" autocomplete="name" maxlength="90" required>
+          <input id="quan-he" aria-label="Quan hệ với cô dâu chú rể" placeholder="Bạn là gì của dâu rể nhỉ?" maxlength="90">
+          <textarea id="loi-chuc" aria-label="Lời chúc" placeholder="Gửi lời chúc đến dâu rể nhé!" rows="1" maxlength="1000"></textarea>
+          <select id="tham-du" aria-label="Bạn có tham dự không?" required>
+            <option value="" selected disabled>Bạn có tham dự không?</option>
+            <option value="yes">Mình sẽ đến</option>
+            <option value="no">Mình xin phép vắng</option>
+          </select>
+          <button type="submit">Gửi ngay</button>
+          <output id="phan-hoi" role="status"></output>
+        </form>
+        <ul id="danh-sach-loi-chuc" class="wishes-list" hidden aria-label="Lời chúc từ khách mời"></ul>
       </section>
 
-      <!-- 04. THỜI GIAN & ĐỊA ĐIỂM (#thoi-gian-dia-diem) -->
-      <section class="story-track story-track--stage" id="thoi-gian-dia-diem" data-side-aware="true">
-        <article class="story-card ivory-surface wedding-event ceremony-page">
-          <h2 class="event-title">Thời gian &amp; địa điểm</h2>
+      <section id="mung-cuoi" aria-label="Mừng cưới">
+        <div class="hung" aria-hidden="true">
+          <img src="assets/images/non-ngua.webp" alt="" width="559" height="363" loading="lazy">
+          <i></i><i></i><i></i>
+          <img class="vanh" src="assets/images/vanh-non-ngua.webp" alt="" width="559" height="363" loading="lazy">
+        </div>
+        <button type="button" id="mo-hop-mung" aria-haspopup="dialog" aria-controls="hop-mung">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M21 21v.01"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M3 12h.01"></path><path d="M12 3h.01"></path><path d="M12 16v.01"></path><path d="M16 12h1"></path><path d="M21 12v.01"></path><path d="M12 21v-1"></path></svg>
+          <span>Gửi mừng cưới</span>
+        </button>
 
-          <div class="event-tabs" role="tablist" aria-label="Chọn nhà làm lễ" data-side-tabs>
-            <button type="button" class="side-tab is-active" data-side="trai" role="tab" aria-selected="true">
-              Nhà trai
-            </button>
-            <button type="button" class="side-tab" data-side="gai" role="tab" aria-selected="false">
-              Nhà gái
+        <dialog id="hop-mung" aria-labelledby="ten-hop-mung">
+          <div class="gift-head">
+            <h2 id="ten-hop-mung">Mừng cưới</h2>
+            <button type="button" id="dong-hop-mung" aria-label="Đóng hộp mừng" autofocus>
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
             </button>
           </div>
-
-          <div class="event-details">
-            <div class="ceremony-date event-when" id="ceremony-card-top"></div>
-
-            <div class="ceremony-art event-art" aria-hidden="true">
-              <img
-                class="event-eave"
-                src="assets/template/toned/mai-hien-cream.webp?v=v21"
-                width="209"
-                height="647"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                class="event-road ceremony-road"
-                src="assets/template/toned/duong-ruoc-road.webp?v=v21"
-                width="670"
-                height="156"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <div class="event-couple">
-                <img
-                  class="event-veil"
-                  src="assets/template/toned/voan-cream.webp?v=v21"
-                  width="534"
-                  height="456"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <img
-                  class="event-figures"
-                  src="assets/template/toned/cap-doi-couple.webp?v=v21"
-                  width="631"
-                  height="565"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+          <div class="gift-content">
+            <div class="gift-tabs" role="tablist" aria-label="Chọn người nhận">
+              <button type="button" role="tab" id="chon-re" aria-controls="mung-re">Chú rể</button>
+              <button type="button" role="tab" id="chon-dau" aria-controls="mung-dau">Cô dâu</button>
             </div>
-
-            <div class="event-place" id="ceremony-card-foot"></div>
-          </div>
-        </article>
-      </section>
-
-      <!-- 05. THÔNG TIN TIỆC CƯỚI (#thong-tin-tiec-cuoi) -->
-      <section class="story-track story-track--stage" id="thong-tin-tiec-cuoi" data-side-aware="true">
-        <article class="story-card ivory-surface wedding-event reception-page">
-          <h2 class="event-title">Thông tin tiệc cưới</h2>
-          <p class="reception-invite">Trân trọng kính mời</p>
-
-          <div class="event-tabs" role="tablist" aria-label="Chọn nhà đãi tiệc" data-side-tabs>
-            <button type="button" class="side-tab is-active" data-side="trai" role="tab" aria-selected="true">
-              Nhà trai
-            </button>
-            <button type="button" class="side-tab" data-side="gai" role="tab" aria-selected="false">
-              Nhà gái
-            </button>
-          </div>
-
-          <div class="event-details">
-            <div class="reception-date event-when" id="banquet-card-top"></div>
-
-            <div class="reception-art event-art" aria-hidden="true">
-              <img
-                class="reception-backdrop"
-                src="assets/template/vach-go-ban-tiec.webp?v=v14"
-                alt=""
-                width="1250"
-                height="307"
-                loading="lazy"
-                decoding="async"
-              />
-              <div class="reception-banquet">
-                <img
-                  class="banquet-legs"
-                  src="assets/template/toned/ban-tiec-chan-wine.webp?v=v21"
-                  alt=""
-                  width="383"
-                  height="334"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <img
-                  class="banquet-tabletop"
-                  src="assets/template/toned/ban-tiec-mat-wine.webp?v=v21"
-                  alt=""
-                  width="880"
-                  height="322"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <img
-                  class="banquet-card"
-                  src="assets/template/ban-tiec-thiep-gap.webp?v=v14"
-                  alt=""
-                  width="430"
-                  height="194"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <img
-                  class="banquet-setting banquet-setting-left"
-                  src="assets/template/ban-tiec-dia-gap-trai.webp?v=v14"
-                  alt=""
-                  width="430"
-                  height="226"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <img
-                  class="banquet-setting banquet-setting-right"
-                  src="assets/template/ban-tiec-dia-gap-phai.webp?v=v14"
-                  alt=""
-                  width="430"
-                  height="217"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+            <div id="mung-re" class="recipient-info" role="tabpanel" aria-labelledby="chon-re" hidden>
+              <p class="holder" id="chu-tk-re">Lê Văn Hải</p>
+              <p class="bank" id="ngan-hang-re" data-example="Ngân hàng chú rể" hidden>Ngân hàng chú rể</p>
+              <img id="qr-re" src="assets/images/qr-chu-re.png" data-example="assets/images/qr-chu-re.png" alt="Mã QR mừng cưới chú rể" width="540" height="540">
+              <p class="account" id="stk-re" hidden>Số tài khoản chú rể</p>
             </div>
-
-            <div class="event-place" id="banquet-card-foot"></div>
-          </div>
-        </article>
-      </section>
-
-      <!-- 06. LỊCH TRÌNH NGÀY VUI (#lich-trinh) -->
-      <section class="story-track story-track--stage" id="lich-trinh" data-side-aware="true">
-        <article class="story-card ivory-surface story-page schedule-page">
-          <header class="schedule-heading">
-            <h2 class="story-title">Lịch trình ngày vui</h2>
-          </header>
-
-          <div class="event-tabs schedule-tabs" role="tablist" aria-label="Chọn lịch trình" data-side-tabs>
-            <button type="button" class="side-tab is-active" data-side="trai" role="tab" aria-selected="true">
-              Nhà trai
-            </button>
-            <button type="button" class="side-tab" data-side="gai" role="tab" aria-selected="false">
-              Nhà gái
-            </button>
-          </div>
-
-          <div class="schedule-details">
-            <ol class="schedule-rows" id="timeline-list"></ol>
-          </div>
-
-          <div class="schedule-art" aria-hidden="true">
-            <div class="schedule-arm schedule-bride">
-              <img class="reach-paper reach-bride" src="assets/template/toned/tay-dau-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
-              <img class="sleeve-paper sleeve-bride" src="assets/template/toned/ao-dau-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
+            <div id="mung-dau" class="recipient-info" role="tabpanel" aria-labelledby="chon-dau" hidden>
+              <p class="holder" id="chu-tk-dau">Võ Thị Bích Trâm</p>
+              <p class="bank" id="ngan-hang-dau" data-example="Ngân hàng cô dâu" hidden>Ngân hàng cô dâu</p>
+              <img id="qr-dau" src="assets/images/qr-co-dau.png" data-example="assets/images/qr-co-dau.png" alt="Mã QR mừng cưới cô dâu" width="540" height="540">
+              <p class="account" id="stk-dau" hidden>Số tài khoản cô dâu</p>
             </div>
-            <div class="schedule-arm schedule-groom">
-              <img class="reach-paper reach-groom" src="assets/template/toned/tay-re-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
-              <img class="sleeve-paper sleeve-groom" src="assets/template/toned/ao-re-wine.webp?v=v21" alt="" loading="lazy" decoding="async" />
-            </div>
-            <img class="clasp-paper clasp-main" src="assets/template/toned/nam-tay-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
-            <img class="clasp-paper clasp-in-cuff clasp-in-groom-cuff" src="assets/template/toned/nam-tay-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
-            <img class="clasp-paper clasp-in-cuff clasp-in-bride-cuff" src="assets/template/toned/nam-tay-ivory.webp?v=v21" alt="" loading="lazy" decoding="async" />
-          </div>
-        </article>
-      </section>
-
-      <!-- 07. ALBUM ẢNH (#album-anh) — 3D COVERFLOW TỰ CHẠY & VUỐT CHUYỂN ẢNH -->
-      <section class="story-track story-track--compact" id="album-anh">
-        <article class="story-card ivory-surface story-page album-page">
-          <div class="album-header">
-            <h2 class="story-title album-title">Album ảnh</h2>
-          </div>
-
-          <div class="album-coverflow">
-            <div
-              class="coverflow-stage"
-              id="album-coverflow"
-              role="region"
-              aria-roledescription="carousel"
-              aria-label="Album ảnh cưới Thế Anh và Bích Ngọc"
-              tabindex="0"
-            ></div>
-          </div>
-
-          <div class="album-footer">
-            <div class="album-progress" aria-hidden="true">
-              <span class="album-progress__bar" id="album-progress-bar"></span>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <!-- 08. XÁC NHẬN THAM DỰ (#xac-nhan) -->
-      <section class="story-track story-track--flow" id="xac-nhan">
-        <article class="story-card story-card--flow ivory-surface story-page reply-page">
-          <header class="guest-heading reply-heading">
-            <h2 class="story-title">Xác nhận tham dự</h2>
-            <p>Bạn sẽ đến chung vui cùng chúng mình chứ?</p>
-          </header>
-
-          <div class="reply-panel">
-            <form class="reply-form" id="rsvp-form" novalidate>
-              <p class="reply-guest-signed" id="rsvp-guest-signed" hidden></p>
-
-              <div class="reply-name-field" id="rsvp-name-field">
-                <label for="rsvp-name" class="reply-visually-hidden">Tên của bạn</label>
-                <input
-                  type="text"
-                  id="rsvp-name"
-                  name="guestName"
-                  placeholder="Tên của bạn..."
-                  autocomplete="name"
-                  required
-                />
-              </div>
-
-              <fieldset class="reply-options">
-                <legend class="reply-visually-hidden">Tham dự lễ cưới</legend>
-                <label>
-                  <input type="radio" name="attendance" value="yes" checked />
-                  <span>Sẽ tham dự</span>
-                </label>
-                <label>
-                  <input type="radio" name="attendance" value="no" />
-                  <span>Xin phép vắng</span>
-                </label>
-              </fieldset>
-
-              <div class="reply-attending-fields" id="rsvp-attending-fields">
-                <div class="reply-events-wrap" id="rsvp-events-wrap">
-                  <div class="rsvp-events-grid" id="rsvp-events-list"></div>
-                </div>
-                <p class="rsvp-single-event" id="rsvp-single-event" hidden></p>
-
-                <div class="reply-count-row">
-                  <span class="reply-field-label">Số khách</span>
-                  <div class="stepper">
-                    <button type="button" class="stepper__btn" id="rsvp-minus" aria-label="Giảm số lượng">−</button>
-                    <span class="stepper__val" id="rsvp-count-val">1</span>
-                    <input type="hidden" name="guestCount" id="rsvp-count" value="1" />
-                    <button type="button" class="stepper__btn" id="rsvp-plus" aria-label="Tăng số lượng">+</button>
-                  </div>
-                </div>
-              </div>
-
-              <button type="submit" class="reply-submit" id="rsvp-submit-btn">
-                Gửi hồi đáp
-                <svg viewBox="0 0 25 13" fill="none" aria-hidden="true">
-                  <path d="M1 6.5h21.5m-6-5.25 6 5.25-6 5.25" />
-                </svg>
+            <div id="qr-minh-hoa">Mã minh họa · Quét để đọc lời cảm ơn</div>
+            <div class="gift-actions">
+              <button id="chep-stk" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                Sao chép số tài khoản
               </button>
-            </form>
-
-            <div class="rsvp-success" id="rsvp-success" hidden>
-              <div class="rsvp-seal-stamp" aria-hidden="true">
-                <img src="assets/template/song-hy.svg?v=v14" alt="" />
-              </div>
-              <h3 class="rsvp-success__title" id="rsvp-success-title">Đã Xác Nhận Tham Dự</h3>
-              <p class="rsvp-success__desc" id="rsvp-success-desc"></p>
-
-              <div class="wedding-pass-wrap" id="wedding-pass-wrap" hidden></div>
-
-              <div class="rsvp-success__actions">
-                <button type="button" class="info-link" id="rsvp-download-pass-btn" hidden>
-                  Lưu thiệp (.png)
-                </button>
-                <button type="button" class="info-link info-link--muted" id="rsvp-edit-btn">
-                  Cập nhật lại
-                </button>
-              </div>
+              <a id="luu-qr" download>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+                Lưu mã QR
+              </a>
             </div>
+            <output id="bao-chep" aria-live="polite"></output>
           </div>
-
-          <div class="reply-scene" id="rsvp-porch-stage" data-rsvp-mood="yes" aria-hidden="true">
-            <div class="reply-art">
-              <div class="reply-house">
-                <img
-                  class="reply-eave"
-                  src="assets/template/toned/eave-paper-ivory.webp?v=v21"
-                  alt=""
-                  width="636"
-                  height="1050"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div class="reply-lantern">
-                  <img
-                    class="reply-lantern-paper"
-                    src="assets/template/toned/den-long-do-wine.webp?v=v21"
-                    alt=""
-                    width="440"
-                    height="860"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <img class="reply-lantern-hy" src="assets/template/song-hy.svg?v=v14" alt="" loading="lazy" decoding="async" />
-                </div>
-              </div>
-              <div class="reply-ground">
-                <img
-                  class="reply-road"
-                  src="assets/template/toned/hoi-dap-loi-giay-road.webp?v=v21"
-                  alt=""
-                  width="1100"
-                  height="157"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <img
-                  class="reply-porch-step"
-                  src="assets/template/toned/bac-hien-hoi-dap-ivory.webp?v=v21"
-                  alt=""
-                  width="893"
-                  height="117"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <img
-                class="reply-figures reply-guests"
-                src="assets/template/toned/hoi-dap-khach-couple.webp?v=v21"
-                alt=""
-                width="431"
-                height="686"
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                class="reply-figures reply-couple"
-                src="assets/template/toned/hoi-dap-dau-re-couple.webp?v=v21"
-                alt=""
-                width="587"
-                height="672"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-          </div>
-        </article>
+        </dialog>
       </section>
-
-      <!-- 09. LỜI CẢM ƠN (#loi-cam-on) -->
-      <section class="story-track story-track--finale" id="loi-cam-on">
-        <article class="story-card ivory-surface story-page thanks-page">
-          <div class="thanks-curtain">
-            <header class="thanks-heading">
-              <h2 class="story-title">Lời cảm ơn</h2>
-              <p class="thanks-message" id="finale-thanks">
-                Sự hiện diện và lời chúc phúc của bạn là món quà trân quý nhất với gia đình chúng mình.
-              </p>
-              <p class="thanks-farewell">Hẹn gặp bạn trong ngày vui!</p>
-            </header>
-
-            <figure class="thanks-stage" aria-hidden="true">
-              <img
-                class="thanks-step"
-                src="assets/template/toned/bac-them-ivory.webp?v=v21"
-                width="908"
-                height="467"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                class="thanks-figures"
-                src="assets/template/toned/co-dau-chu-re-cui-chao-ivory.webp?v=v21"
-                width="830"
-                height="952"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-
-            <p class="thanks-signature" id="finale-signature">Thế Anh · Bích Ngọc</p>
-          </div>
-        </article>
-      </section>
-    </main>
-  </div>
-
-  <!-- LIGHTBOX XEM ẢNH CƯỚI (CHỈ ICON, KHÔNG CHỮ/NÚT) -->
-  <div
-    class="lightbox"
-    id="lightbox"
-    role="dialog"
-    aria-modal="true"
-    aria-hidden="true"
-    aria-label="Xem ảnh cưới kích thước lớn"
-  >
-    <button type="button" class="lightbox__icon lightbox__close" id="lightbox-close" aria-label="Đóng ảnh">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-        <path d="M6 6l12 12M18 6L6 18" />
-      </svg>
-    </button>
-    <button type="button" class="lightbox__icon lightbox__nav lightbox__nav--prev" id="lightbox-prev" aria-label="Ảnh trước">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M15 5l-7 7 7 7" />
-      </svg>
-    </button>
-    <div class="lightbox__frame">
-      <img class="lightbox__img" id="lightbox-img" src="" alt="Ảnh cưới Thế Anh và Bích Ngọc" />
     </div>
-    <button type="button" class="lightbox__icon lightbox__nav lightbox__nav--next" id="lightbox-next" aria-label="Ảnh sau">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 5l7 7-7 7" />
+
+    <section id="cam-on" aria-label="Lời cảm ơn">
+      <h2 id="tieu-de-cam-on">Trân trọng cảm ơn</h2>
+      <p id="loi-cam-on">Cảm ơn bạn đã dành thời gian đến chung vui cùng chúng mình và hai bên gia đình.</p>
+      <div class="ve-chung" aria-hidden="true">
+        <i class="may"></i>
+        <i class="may"></i>
+        <img class="lang-xa" src="assets/images/lang-que.webp" alt="" width="1440" height="964" loading="lazy">
+        <div class="vinh-quy">
+          <img src="assets/images/vong-nang.webp" alt="" data-roi="vong">
+          <img src="assets/images/ngua-anh.webp" alt="" data-roi="ngua">
+        </div>
+      </div>
+    </section>
+
+    <footer id="vhc-invite-footer" class="vhc-invite-footer" data-vhc-invite-footer="1" aria-label="Footer Nhà Thiệp VHC">
+      <img data-vhc-footer-logo src="assets/images/footer-logo.png" alt="" width="28" height="28">
+      <span class="vhc-footer-divider" aria-hidden="true"></span>
+      <p data-vhc-footer-brand>NHÀ THIỆP VHC</p>
+      <span class="vhc-footer-divider" aria-hidden="true"></span>
+      <nav class="vhc-footer-socials" aria-label="Kênh liên hệ">
+        <a data-vhc-footer-link="tiktok" aria-label="TikTok" href="https://www.tiktok.com/@vanhai.204" target="_blank" rel="noopener noreferrer"><img src="assets/images/icon-tiktok.png" alt="" width="19" height="19"></a>
+        <a data-vhc-footer-link="zalo" aria-label="Zalo" href="https://zalo.me/0862181143" target="_blank" rel="noopener noreferrer"><img src="assets/images/icon-zalo.png" alt="" width="19" height="19"></a>
+        <a data-vhc-footer-link="messenger" aria-label="Messenger" href="https://m.me/vnhai.04" target="_blank" rel="noopener noreferrer"><img src="assets/images/icon-messenger.png" alt="" width="19" height="19"></a>
+      </nav>
+    </footer>
+  </div>
+
+  <div class="tools">
+    <audio id="background-music" loop preload="none" src="assets/audio/nhac-nen.mp3"></audio>
+    <button id="music-toggle" type="button" aria-label="Bật nhạc nền" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+        <path d="M9 17V6l11-3v12M9 9l11-3"></path>
+        <ellipse cx="6" cy="18" rx="3" ry="2.4"></ellipse>
+        <ellipse cx="17" cy="16" rx="3" ry="2.4"></ellipse>
+        <path class="muted" d="M3 3l18 18"></path>
       </svg>
     </button>
+    <a href="#bia" id="len-dau" aria-label="Về đầu thiệp" hidden><svg aria-hidden="true"><use href="#mui-ten"></use></svg></a>
   </div>
 
-  <!-- POPUP QUÀ MỪNG CƯỚI -->
-  <div
-    class="modal-backdrop"
-    id="gift-modal-backdrop"
-    role="dialog"
-    aria-modal="true"
-    aria-hidden="true"
-    aria-labelledby="gift-modal-title"
-  >
-    <div class="gift-modal ivory-surface">
-      <button type="button" class="gift-modal__close" id="gift-modal-close" aria-label="Đóng hộp mừng cưới">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
+  <template id="anh-lon">
+    <dialog class="photo-viewer" aria-label="Xem ảnh cưới">
+      <img alt="">
+      <button type="button" aria-label="Đóng" autofocus>×</button>
+      <button type="button" aria-label="Ảnh trước">‹</button>
+      <button type="button" aria-label="Ảnh sau">›</button>
+    </dialog>
+  </template>
 
-      <h3 class="gift-modal__title" id="gift-modal-title">Quà mừng cưới</h3>
-      <p class="gift-modal__sub" id="gift-modal-subtitle"></p>
-
-      <div class="gift-tabs" role="tablist">
-        <button type="button" class="gift-tab is-active" data-gift-side="groom" role="tab" aria-selected="true">
-          Nhà trai
-        </button>
-        <button type="button" class="gift-tab" data-gift-side="bride" role="tab" aria-selected="false">
-          Nhà gái
-        </button>
-      </div>
-
-      <div class="qr-frame" id="gift-qr-frame"></div>
-
-      <div class="bank-info">
-        <p class="bank-info__bank" id="gift-bank-name">Vietcombank</p>
-        <p class="bank-info__num" id="gift-account-num">0123456789</p>
-        <p class="bank-info__owner" id="gift-account-owner">TANG THE ANH</p>
-      </div>
-
-      <div class="gift-modal__actions">
-        <button type="button" class="info-link" id="gift-copy-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="11" height="11" rx="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-          <span>Sao chép STK</span>
-        </button>
-        <button type="button" class="info-link" id="gift-save-qr-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3v14m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16" />
-          </svg>
-          <span>Lưu mã QR</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <canvas class="seal-particles-canvas" id="seal-particles-canvas" aria-hidden="true"></canvas>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script type="module" src="js/main.js?v=v21"></script>
+  <script src="config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/motion.js"></script>
 </body>
 </html>
